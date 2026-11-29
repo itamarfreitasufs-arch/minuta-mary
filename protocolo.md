@@ -135,6 +135,13 @@ As regras de conteúdo valem para o texto próprio da pessoa ("Um dispositivo se
 - **Decreto nº 12.002/2024**, que revogou os Decretos nº 9.191/2017 e nº 10.139/2019. Vale para a administração federal direta, autárquica e fundacional (inclui as universidades federais). Usado no app: art. 3º e Anexo (diagnóstico prévio), art. 4º (estrutura e fundamento de validade no preâmbulo), art. 6º (objeto e âmbito nos primeiros artigos), art. 7º (um só objeto), art. 9º (portaria e instrução normativa para autoridade singular; resolução para colegiado), art. 10 (vedado aprovar ato normativo por despacho), art. 11 (clareza, precisão e ordem lógica), art. 15 (proibida a cláusula "revogam-se as disposições em contrário"), arts. 16 a 18 (vigência expressa), arts. 27 a 30 (consulta pública).
 - Para instituições estaduais e privadas, o decreto é tratado como boa prática, e o app avisa isso.
 
+### 2.2.2 Alteração de norma vigente (desde a versão 1.6)
+
+- **LC nº 95/1998, art. 12**: alteração por reprodução integral em novo texto, quando considerável (I), ou por substituição e acréscimo no próprio texto (III). Sem renumerar artigos nem unidades: o acréscimo leva a letra maiúscula depois do número (art. 4º-A, inciso II-A, § 1º-A); o número do dispositivo revogado não é reaproveitado e fica "(revogado)"; o artigo alterado vem entre aspas, com linhas pontilhadas no que não muda e "(NR)" ao final, uma só vez.
+- **LC nº 95/1998, art. 9º**: a norma alteradora revoga com lista expressa dos dispositivos.
+- O app considera "considerável" a alteração que toca mais da metade dos artigos e então recomenda texto novo. O critério é do app, não da lei.
+- Cada texto novo (nova redação ou acréscimo) passa pelas regras de validade, de técnica e pelas vedações da Resolução, como o "dispositivo seu" do fluxo normal.
+
 ### 2.3 Hierarquia ensinada no passo 1
 
 Constituição (art. 207, autonomia universitária) → leis (LDB, LGPD) → Resolução CNE/CP nº 1/2026 → Estatuto e Regimento Geral → resoluções dos conselhos superiores → portarias da reitoria e instruções normativas das pró-reitorias → normas dos colegiados → plano de ensino.

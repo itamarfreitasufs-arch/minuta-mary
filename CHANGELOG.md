@@ -1,5 +1,15 @@
 # Histórico de alterações
 
+## 1.6 — 29 de novembro de 2026 — experimental (versão publicada 20)
+
+Continuação do pedido da advogada **Clara**: o modo de alterar uma norma vigente, que a versão 1.5 deixou para depois.
+
+- **Alterar uma norma que já existe** (botão na tela inicial, trilhas "para a instituição"). A pessoa cola o texto da norma vigente, o app reconhece artigos, parágrafos, incisos e alíneas (inclusive de PDF com linhas quebradas, número de página, capítulos, assinatura e carimbo do SEI, ou tudo numa linha só) e, em cada dispositivo, oferece manter, dar nova redação, revogar ou acrescentar.
+- O app monta a **norma alteradora** como manda a LC nº 95/1998, art. 12: nova redação e acréscimo sem renumerar (art. 4º-A, inciso II-A, § 1º-A, alínea b-A), parágrafo único que vira § 1º quando entra outro, linhas pontilhadas para o que não muda, "(NR)" ao fim de cada artigo alterado, artigo acrescido inteiro e sem "(NR)", número revogado mantido no texto, revogação com lista expressa (art. 9º), ementa "Altera a ...", preâmbulo com fundamento e vigência. Mostra também o **texto compilado** para conferência e baixa tudo em .docx.
+- Revisão própria: nada alterado (ALT_VAZIA), norma sem identificação (ALT_SEM_NORMA), cópia com numeração saltada (ALT_LEITURA), alteração de mais da metade dos artigos, que pede texto novo (ALT_CONSIDERAVEL, art. 12, I), revogação de todos os artigos (ALT_REVOGA_TUDO). Cada texto novo passa pela ficha de validade e pela técnica da versão 1.5, e pelas vedações da Resolução.
+- Duas regras novas valem também no fluxo normal: nota atribuída por ferramenta de IA sem correção humana, em texto escrito pela pessoa (VEDADO_41_IX), e "poderá compartilhar dados ... sem consentimento" deixa de passar como regra protetiva (DADOS_PESSOAIS_LEI).
+- Nova bateria congelada `app/testes/bateria_alteracao.js` (26 casos, hash gravado antes da primeira linha do código): 26/26. As baterias antigas mantêm os resultados (26/27, 25/27, 14/14, 27/27, 8/8). Validação cega em três rodadas de textos novos: ver `app/testes/RELATORIO_alteracao.md`.
+
 ## 1.5 — 29 de novembro de 2026 — experimental (versão publicada 19)
 
 Crédito: a advogada **Clara** observou que "uma lei tecnicamente bem redigida não é, necessariamente, uma lei constitucionalmente válida" e indicou a LC nº 95/1998 (arts. 7º a 11) e a Constituição (arts. 22, 24, 30, 59 e 61). Esta versão responde a essa observação.
@@ -11,7 +21,7 @@ Crédito: a advogada **Clara** observou que "uma lei tecnicamente bem redigida n
 - As fontes da revisão e da minuta passam a citar a LC nº 95/1998 ao lado do Decreto nº 12.002/2024.
 - Nova bateria congelada `app/testes/bateria_validade.js` (35 casos, hash gravado antes da primeira rodada). A v18 passava 16 de 35, só os controles e um vício; a v19 passa 35 de 35. As três baterias antigas mantêm os resultados de antes (26/27, 25/27, 14/14).
 - Validação cega em cinco rodadas, com frases novas a cada rodada, e conferência de alarmes falsos sobre os 333 textos-modelo do app: ver `app/testes/RELATORIO_validade.md`.
-- Ainda não há modo de alterar norma vigente (LC nº 95/1998, art. 12): fica para a próxima versão.
+- Ainda não há modo de alterar norma vigente (LC nº 95/1998, art. 12): veio na versão 1.6.
 
 ## 1.4 — 27 de novembro de 2026 — experimental
 

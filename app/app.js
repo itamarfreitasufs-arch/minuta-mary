@@ -94,6 +94,7 @@
     casa: ico('<path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>'),
     seta: ico('<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>'),
     olho: ico('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>'),
+    lapis: ico('<path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/>'),
     livro: ico('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>')
   };
   const ILUSTRA = `<svg class="ilustra" viewBox="0 0 280 320" aria-hidden="true" focusable="false">
@@ -156,6 +157,7 @@
         ${temDados() && !emBreve(PREF) ? `<div class="recomecar"><button class="sec" id="comecarZero">${E.demoAviso ? "Começar a minha do zero" : "Começar uma nova (apaga a atual)"}</button></div>` : ""}
         <div class="atalhos">
           ${emBreve(PREF) ? "" : `<button class="atalho" id="demo">${ICO.olho}<span>Ver uma demonstração</span></button>`}
+          ${PREF.alcance === "inst" && !emBreve(PREF) ? `<button class="atalho" data-ir="alterar">${ICO.lapis}<span>Alterar uma norma que já existe</span></button>` : ""}
           <button class="atalho" data-ir="casos">${ICO.livro}<span>Aprender com ${CASOS.length} casos reais${TRILHA === "superior" ? "" : " do ensino superior"}</span></button>
         </div>
       </div>
@@ -480,10 +482,120 @@
       <li>FREITAS, Itamar. Lacunas, ambiguidades e contradições nas regras de uso da IA na pós-graduação. Ensaio apresentado no Curso IA e Regulamentação no Ensino Superior, Programa de Pós-Graduação em Desenvolvimento e Meio Ambiente, Universidade Federal de Sergipe. São Cristóvão, 25 nov. 2026. Disponível em: <a href="https://iaeduca.online/textos/lacunas-ambiguidades-contradicoes-ia/" target="_blank" rel="noopener">https://iaeduca.online/textos/lacunas-ambiguidades-contradicoes-ia/</a>. Acesso em: 26 nov. 2026.</li>
     </ul>
     <p><b>Quatro trilhas.</b> Na primeira tela, duas perguntas levam a quatro caminhos: educação básica ou superior; norma para a instituição ou para a sala de aula. Cada trilha tem os seus temas, os seus modelos de artigo e a sua bateria de testes; a revisão e a técnica legislativa são as mesmas. Na educação básica, os temas seguem o que a Resolução reserva a crianças e adolescentes (arts. 17 a 24): uma regra para cada etapa, as famílias informadas, os dados de menores protegidos e nenhuma decisão ou nota entregue à máquina. As dúvidas de estudantes, professores, gestores e famílias da educação básica reunidas no "Pode isso, Jane?" serviram de teste.</p>
+    <p><b>Alterar uma norma que já existe.</b> Desde a versão 1.6, a pedido da advogada Clara, o app também faz a norma que altera outra, como manda a Lei Complementar nº 95/1998 (art. 12): cola-se a norma vigente, marca-se o que muda e o app numera os acréscimos sem renumerar o resto (art. 4º-A), põe "(NR)" e revoga com lista expressa. O texto compilado sai junto, para conferir.</p>
     <p><b>Os casos.</b> As normas do acervo aparecem como exemplos reais, não como modelos. Para não constranger quem as escreveu, cada exemplo é identificado só pelo código da fonte (F02, F29 etc.), com o critério que o torna acerto ou falha. Quem quiser pode consultar o original a partir do código. Os defeitos apontados são de estrutura, não de intenção.</p>
     <p><b>Limites.</b> A minuta é de apoio e não tem valor jurídico; a redação final cabe à instância competente. A revisão automática procura defeitos conhecidos e não garante que um texto escrito por você esteja certo. As trilhas da educação básica são novas e estão em teste: avise se algo não servir à sua escola.</p>
     <p><b>Declaração de uso de IA.</b> O app não usa inteligência artificial, e o que você escreve fica só no seu aparelho. Ele conta apenas quantas visitas recebe e quantas minutas são montadas, sem cookies e sem nada do que você escreve. Na construção, usamos o Claude (Anthropic) para desenhar, programar e redigir, e o Codex (OpenAI) em tarefas mecânicas e como testador independente. A concepção, o acervo, o quadro teórico e as decisões são de Itamar Freitas.</p>
     </div>${botoes("inicio", null)}`;
+
+
+  /* ---------- alterar uma norma vigente (LC nº 95/1998, art. 12) ---------- */
+  const AL = window.Alterar;
+  const EX_NORMA = ["RESOLUÇÃO Nº 5, DE 10 DE MARÇO DE 2025", "Dispõe sobre o uso de inteligência artificial no Programa.",
+    "O COLEGIADO DO PROGRAMA, no uso de suas atribuições, RESOLVE:",
+    "Art. 1º Esta Resolução dispõe sobre o uso de ferramentas de inteligência artificial no âmbito do Programa.",
+    "Art. 2º É permitido o uso de inteligência artificial como apoio às seguintes", "tarefas, desde que declarado:",
+    "I – revisão gramatical do texto;", "II – tradução de resumos;", "III – organização de referências.",
+    "Parágrafo único. O uso não declarado será apurado pela Coordenação.",
+    "Art. 3º O discente declarará o uso de inteligência artificial:", "I – na seção de metodologia;", "II – no formulário de depósito, indicando:",
+    "a) a ferramenta;", "b) a finalidade;", "III – na apresentação oral, quando houver;", "IV – no relatório anual.",
+    "Art. 4º A banca verificará a declaração.", "§ 1º A banca poderá pedir esclarecimentos.", "§ 2º O parecer registrará o resultado da verificação.",
+    "Art. 5º Compete à Coordenação divulgar esta Resolução.", "Art. 6º Esta Resolução será revista a cada dois anos.",
+    "Art. 7º Os casos omissos serão resolvidos pelo Colegiado.", "Art. 8º Esta Resolução entra em vigor na data de sua publicação."].join("\n");
+  const ALT = () => { if (!E.alteracao) E.alteracao = { norma: "", texto: "", mudancas: {}, acrescimos: [] }; E.alteracao.mudancas = E.alteracao.mudancas || {}; E.alteracao.acrescimos = E.alteracao.acrescimos || []; return E.alteracao; };
+  const OPC_ACR = {
+    art: [["art", "um artigo depois deste"], ["par", "um parágrafo neste artigo"], ["inc", "um inciso no caput"]],
+    inc: [["inc", "um inciso depois deste"], ["ali", "uma alínea neste inciso"]],
+    ali: [["ali", "uma alínea depois desta"]],
+    par: [["par", "um parágrafo depois deste"], ["inc", "um inciso neste parágrafo"]]
+  };
+  const NOME_ACR = { art: "artigo", par: "parágrafo", inc: "inciso", ali: "alínea" };
+  function linhaDisp(L, o, tipo, rot, id, nivelRec) {
+    const alt = ALT(), R = AL.rotulos;
+    const acrescer = `<select class="acr" data-acresc="${esc(id)}" aria-label="Acrescentar depois de ${esc(rot)}"><option value="">＋ acrescentar</option>${OPC_ACR[tipo].map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select>`;
+    const rec = `style="margin-left:${nivelRec * 18}px"`;
+    if (o.novo) {
+      const k = L.acDe[o.id];
+      return `<div class="disp-alt novo" ${rec}><div><b>${esc(rot)}</b> <span class="selo-novo">acrescido</span> <button class="sec mini" data-acrem="${k}">tirar</button></div>
+        <textarea data-ac="${k}" rows="2" placeholder="Texto do novo ${NOME_ACR[tipo] || "dispositivo"}">${esc(o.novoTexto || "")}</textarea>${acrescer}</div>`;
+    }
+    if (o.revogado) return `<div class="disp-alt" ${rec}><b>${esc(rot)}</b> <span class="ex">(revogado antes)</span></div>`;
+    const m = alt.mudancas[id] || (tipo === "art" ? alt.mudancas[id + ".cap"] : null) || {};
+    const acao = m.acao || "manter";
+    const txt = tipo === "art" ? o.caput.texto : o.texto;
+    return `<div class="disp-alt ${acao !== "manter" ? "mexe" : ""}" ${rec}>
+      <div class="disp-linha"><span class="disp-txt ${acao === "revogar" ? "riscado" : ""}"><b>${esc(rot)}</b> ${esc(txt)}</span>
+      <span class="disp-ctl"><select class="acao" data-mudacao="${esc(id)}" data-tipo="${tipo}" aria-label="O que fazer com ${esc(rot)}">${[["manter", "manter"], ["redacao", tipo === "art" ? "nova redação do caput" : "nova redação"], ["revogar", tipo === "art" ? "revogar o artigo" : "revogar"]].map(([v, n]) => `<option value="${v}" ${acao === v ? "selected" : ""}>${n}</option>`).join("")}</select>${acrescer}</span></div>
+      ${acao === "redacao" ? `<textarea data-mud="${esc(tipo === "art" ? id + ".cap" : id)}" rows="2" placeholder="Nova redação">${esc(m.texto || "")}</textarea>` : ""}</div>`;
+  }
+  T.alterar = () => {
+    const alt = ALT(), inst = M.instancia(E.instancia), R = AL.rotulos;
+    const L = AL.aplicar(E, true);
+    const nInc = Object.keys(L.dispositivos).filter(k => /\.inc[^.]*$/.test(k)).length, nPar = Object.keys(L.dispositivos).filter(k => /\.par[^.]*$/.test(k)).length;
+    let lista = "";
+    for (const a of L.artigos) {
+      lista += a.extras.map(x => `<div class="ex" style="margin-top:10px">${esc(x)}</div>`).join("");
+      lista += `<div class="art-alt">` + linhaDisp(L, a.novo ? { novo: true, id: a.id, novoTexto: a.caput.novoTexto } : a, "art", R.rotArt(a), a.id, 0);
+      if (!a.revogado && !(alt.mudancas[a.id] && alt.mudancas[a.id].acao === "revogar")) {
+        const incs = (lst, nv) => lst.forEach(i => { lista += linhaDisp(L, i, "inc", R.rotInc(i) + " –", i.id, nv); i.alis.forEach(l => { lista += linhaDisp(L, l, "ali", R.rotAli(l), l.id, nv + 1); }); });
+        incs(a.incs, 1);
+        a.pars.forEach(p => { lista += linhaDisp(L, p, "par", R.rotPar(p), p.id, 1); incs(p.incs, 2); });
+      }
+      lista += `</div>`;
+    }
+    return `<h2>Alterar uma norma vigente</h2>
+    <div class="licao"><b>Alterar não é reescrever.</b> Quando a norma já existe e só alguns pontos precisam mudar, a Lei Complementar nº 95/1998 (art. 12) manda fazer uma <b>norma alteradora</b>: ela dá nova redação ao que muda, acrescenta o que falta e revoga expressamente o que sai. Não se renumeram artigos: o artigo novo entre o 4º e o 5º vira <b>art. 4º-A</b>; o número revogado não é reaproveitado; cada artigo alterado termina com <b>(NR)</b>. Se a mudança for grande, mais da metade dos artigos, o melhor é uma norma nova que revogue a antiga (art. 12, I).</div>
+    <h3>1. Quem altera</h3>
+    <div class="ex">Quem altera é a mesma instância que aprovou a norma, ou outra com competência sobre o assunto.</div>
+    <label class="campo">Instância</label><select data-c="instancia">${instanciasVisiveis().map(i => `<option value="${i.id}" ${i.id === E.instancia ? "selected" : ""}>${esc(i.nome)}</option>`).join("")}</select>
+    <div class="linha">
+      <div><label class="campo">Nome do órgão</label><input type="text" data-c="orgao" value="${esc(E.orgao)}" placeholder="Ex.: ${esc(inst.nomeOrgaoEx)}"></div>
+      <div><label class="campo">${esc(TX("rotInstituicao", "Instituição"))}</label><input type="text" data-c="instituicao" value="${esc(E.instituicao)}" placeholder="Ex.: ${esc(TX("exInstituicao", "Universidade Federal de Exemplo"))}"></div>
+    </div>
+    <label class="campo">Fundamento da competência</label><input type="text" data-c="fundamento" value="${esc(E.fundamento)}" placeholder="Ex.: o art. 12, inciso II, do Regimento Interno">
+    ${inst.colegiado ? `<label class="campo">Quem propõe a alteração ao colegiado (iniciativa)</label><input type="text" data-c="iniciativa" value="${esc(E.iniciativa)}" placeholder="Ex.: a Coordenação do Programa">` : ""}
+    <div class="linha">
+      <div><label class="campo">Assina</label><input type="text" data-c="signatario" value="${esc(E.signatario)}" placeholder="Nome e cargo"></div>
+      <div><label class="campo">Entra em vigor</label><select data-c="vigenciaDias">${[[0, "na data da publicação"], [30, "30 dias após a publicação"], [60, "60 dias após a publicação"], [90, "90 dias após a publicação"]].map(([n, r]) => `<option value="${n}" ${Number(E.vigenciaDias) === n ? "selected" : ""}>${r}</option>`).join("")}</select></div>
+    </div>
+    <h3>2. A norma que vai mudar</h3>
+    <label class="campo">Qual é a norma (tipo, número, ano e órgão)</label><input type="text" data-alt="norma" value="${esc(alt.norma)}" placeholder="Ex.: a Resolução nº 5/2025 deste Colegiado">
+    <label class="campo">Cole aqui o texto inteiro da norma vigente</label>
+    <textarea data-alt="texto" rows="8" placeholder="Copie do site, do SIPAC ou do PDF e cole aqui. Linhas quebradas do PDF são juntadas.">${esc(alt.texto)}</textarea>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0"><button class="prim" id="altLer">Ler a norma</button><button class="sec" id="altExemplo">Ver com um exemplo</button>${alt.texto ? `<button class="sec" id="altLimpar">Desfazer as alterações marcadas</button>` : ""}</div>
+    ${L.artigos.length ? `<p class="ex">Li <b>${L.artigos.filter(a => !a.novo).length}</b> artigo(s), ${nInc} inciso(s) e ${nPar} parágrafo(s). Confira abaixo se a leitura bate com a norma.</p>` : ""}
+    ${L.artigos.length ? `<h3>3. O que muda</h3><div class="ex">Em cada dispositivo, escolha manter, dar nova redação ou revogar. Para incluir algo novo, use "＋ acrescentar…" no ponto em que ele deve entrar: o app numera sem renumerar os demais.</div><div class="lista-alt">${lista}</div>
+    <h3>4. Revisão e resultado</h3><div id="alt-saida"></div>` : ""}
+    ${botoes("inicio", null)}`;
+  };
+  function saidaAlteracao() {
+    const el = document.getElementById("alt-saida"); if (!el) return;
+    const { alteradora, compilado } = AL.montar(E), { problemas } = AL.revisar(E);
+    const ord = { erro: 0, aviso: 1, dica: 2 }; problemas.sort((a, b) => ord[a.nivel] - ord[b.nivel]);
+    const nome = n => n === "erro" ? "Problema" : n === "aviso" ? "Aviso" : "Dica";
+    el.innerHTML = `${problemas.length ? problemas.map(p => `<div class="problema p-${p.nivel}"><b>${nome(p.nivel)}${p.art ? " no " + esc(p.art) : ""}:</b> ${esc(p.msg)}${p.fonte ? `<small>${esc(p.fonte)}</small>` : ""}</div>`).join("")
+      : `<div class="cartao">Nenhum dos defeitos que o app sabe procurar foi encontrado. Leia a norma alteradora inteira antes de levar.</div>`}
+      <div class="nao-imprime" style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
+        <button class="prim" id="altBaixar">Baixar o arquivo (.docx)</button><button class="sec" id="altCopiar">Copiar a norma alteradora</button></div>
+      <h3>A norma alteradora</h3><div class="minuta"><pre class="pre-alt">${esc(alteradora)}</pre></div>
+      <h3>Como a norma fica (texto compilado, para conferir)</h3><div class="minuta"><pre class="pre-alt">${esc(compilado)}</pre></div>
+      <p class="aviso-fixo">Minuta de apoio, sem valor jurídico. A decisão e a redação final cabem à instância competente.</p>`;
+  }
+  function exportarAlt() {
+    conta("word");
+    const { alteradora, compilado } = AL.montar(E), { problemas } = AL.revisar(E);
+    const B = [], p = (t, o) => B.push(Object.assign({ p: t }, o || {}));
+    alteradora.split("\n").forEach((t, i) => { if (i === 0) p(t, { centro: true, negrito: true }); else if (/^Altera /.test(t) && i < 4) p(t, { recuoCm: 8 }); else if (t.trim()) p(t); else if (i > 0) p(""); });
+    p("Texto compilado, para conferência", { negrito: true, tam: 14, quebraAntes: true, titulo: true });
+    compilado.split("\n").forEach(t => p(t));
+    p("Revisão", { negrito: true, tam: 14, titulo: true });
+    if (problemas.length) problemas.forEach(x => p("• " + x.nivel + (x.art ? " (" + x.art + ")" : "") + ": " + x.msg + " — " + x.fonte));
+    else p("Nenhum problema encontrado pela revisão automática.");
+    p("Gerado pelo Minuta, Mary! (IAEduca). Minuta de apoio, sem valor jurídico.", { tam: 9, cinza: true });
+    const blob = new Blob([window.Docx.gerar(B)], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "norma-alteradora-mary.docx";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
 
   /* ---------- exportação para Word ---------- */
   function exportar() {
@@ -570,6 +682,7 @@
           <div class="botoes-exemplo"><button class="sec" id="comecarZero">Começar a minha do zero</button></div></div>` : "";
     const tela = $("#tela");
     tela.innerHTML = barra + avisoDemo + f();
+    if (E.tela === "alterar") saidaAlteracao();
     /* Transição curta só quando a tela muda (não a cada clique numa opção). */
     if (render.ultima !== E.tela) { tela.classList.remove("entra"); void tela.offsetWidth; tela.classList.add("entra"); render.ultima = E.tela; }
     /* Centraliza o passo atual na trilha só na horizontal (sem mexer na rolagem da página). */
@@ -577,7 +690,7 @@
     if (lista && lista.scrollWidth > lista.clientWidth) lista.scrollLeft = atual.offsetLeft - (lista.clientWidth - atual.offsetWidth) / 2;
   }
   document.addEventListener("click", ev => {
-    const t = ev.target.closest("[data-ir],[data-caso],[data-conserto],[data-nivel],[data-alcance],#instalar,#instalarAgora,#instalarDepois,#comecarZero,#recomendadas,#demo,#zerar,#baixar,#copiar,#exLivre,#exLivreRuim,#limpaLivre");
+    const t = ev.target.closest("[data-ir],[data-caso],[data-conserto],[data-nivel],[data-alcance],#instalar,#instalarAgora,#instalarDepois,#comecarZero,#recomendadas,#demo,#zerar,#baixar,#copiar,#exLivre,#exLivreRuim,#limpaLivre,#altLer,#altExemplo,#altLimpar,#altBaixar,#altCopiar,[data-acrem]");
     if (!t) return;
     if (t.id === "instalarAgora" && pedidoInstalar) { const p = pedidoInstalar; pedidoInstalar = null; p.prompt(); p.userChoice.finally(() => render()); return; }
     if (t.id === "comecarZero") {
@@ -588,6 +701,21 @@
       const cx = document.getElementById("caixa-instalar"); if (cx) cx.scrollIntoView({ block: "center" });
       else { const m = document.createElement("div"); m.className = "cartao"; m.textContent = "O Mary já está instalado neste aparelho."; document.querySelector("main").prepend(m); }
       return; }
+    if (t.id === "altLer") { salvar(); render(); const l = document.querySelector(".lista-alt"); if (l) l.scrollIntoView({ block: "start" }); return; }
+    if (t.id === "altExemplo") { const a = ALT();
+      if ((a.texto || "").trim() && !confirm("O exemplo substitui a norma colada. Continuar?")) return;
+      Object.assign(a, { norma: "a Resolução nº 5/2025 deste Colegiado", texto: EX_NORMA, mudancas: { "art3.inc3": { acao: "redacao", texto: "na arguição, se o discente quiser;" }, "art7": { acao: "revogar" } },
+        acrescimos: [{ depoisDe: "art4", tipo: "art", texto: "O orientador acompanhará o uso de inteligência artificial pelo orientando." }] });
+      if (!E.orgao) Object.assign(E, { instancia: "ppg", orgao: "Colegiado do Programa de Pós-Graduação em História", instituicao: "Universidade Federal de Exemplo", fundamento: "o art. 12, inciso II, do Regimento Interno do Programa", iniciativa: "a Coordenação do Programa" });
+      salvar(); render(); return; }
+    if (t.id === "altLimpar") { const a = ALT(); a.mudancas = {}; a.acrescimos = []; salvar(); render(); return; }
+    if (t.dataset.acrem !== undefined) { const a = ALT(), k = Number(t.dataset.acrem), L = AL.aplicar(E, true);
+      const id = Object.keys(L.acDe).find(x => L.acDe[x] === k);
+      a.acrescimos = a.acrescimos.filter((x, j) => j !== k && !(id && (x.depoisDe === id || x.depoisDe.indexOf(id + ".") === 0)));
+      salvar(); render(); return; }
+    if (t.id === "altBaixar") { exportarAlt(); t.textContent = "Baixado: norma-alteradora-mary.docx"; return; }
+    if (t.id === "altCopiar") { const txt = AL.montar(E).alteradora; const falhou = () => { t.textContent = "Não consegui copiar: selecione o texto e use Ctrl+C"; };
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => { t.textContent = "Copiado"; }, falhou); else falhou(); return; }
     if (t.dataset.nivel) { escolherTrilha("nivel", t.dataset.nivel); return; }
     if (t.dataset.alcance) { escolherTrilha("alcance", t.dataset.alcance); return; }
     if (t.dataset.conserto !== undefined) {
@@ -635,6 +763,17 @@
         m.textContent = "Ao trocar de instância, tirei da norma o que ela não pode tratar: " + tirados.join("; ") + "."; document.querySelector("main h2").after(m); }
       return; }
     if (t.name === "modo") { E.modo = t.value; salvar(); render(); return; }
+    if (t.dataset.mudacao) { const a = ALT(), id = t.dataset.mudacao, art = t.dataset.tipo === "art";
+      const velho = a.mudancas[id] || (art && a.mudancas[id + ".cap"]) || {};
+      delete a.mudancas[id]; if (art) delete a.mudancas[id + ".cap"];
+      if (t.value === "revogar") a.mudancas[id] = { acao: "revogar" };
+      if (t.value === "redacao") a.mudancas[art ? id + ".cap" : id] = { acao: "redacao", texto: velho.texto || "" };
+      salvar(); render();
+      if (t.value === "redacao") { const x = document.querySelector(`[data-mud="${art ? id + ".cap" : id}"]`); if (x) x.focus(); }
+      return; }
+    if (t.dataset.acresc !== undefined) { if (!t.value) return; const a = ALT(); a.acrescimos.push({ depoisDe: t.dataset.acresc, tipo: t.value, texto: "" });
+      salvar(); render(); const x = document.querySelector(`[data-ac="${a.acrescimos.length - 1}"]`); if (x) { x.focus(); x.scrollIntoView({ block: "center" }); } return; }
+    if (t.dataset.alt === "texto") { ALT().texto = t.value; salvar(); render(); return; }
     if (t.dataset.pub) { E.publicos = (E.publicos || []).filter(x => x !== t.dataset.pub); if (t.checked) E.publicos.push(t.dataset.pub); salvar(); return; }
     if (t.dataset.disp) { const v = Number(t.value); E.selecoes[t.dataset.disp] = v; salvar(); render(); return; }
     if (t.id === "verTipos") { E.verTipos = t.checked; salvar(); render(); return; }
@@ -647,6 +786,10 @@
     if (t.dataset.c && t.type === "text") { E[t.dataset.c] = t.value; salvar(); }
     if (t.dataset.d) { E.diagnostico[t.dataset.d] = t.value; salvar(); }
     if (t.dataset.l) { E.livre[t.dataset.l] = t.value; salvar(); }
+    if (t.dataset.alt) { ALT()[t.dataset.alt] = t.value; salvar(); if (t.dataset.alt === "norma") saidaAlteracao(); }
+    if (t.dataset.mud) { const a = ALT(); a.mudancas[t.dataset.mud] = { acao: "redacao", texto: t.value }; salvar(); saidaAlteracao(); }
+    if (t.dataset.ac !== undefined) { const a = ALT(), k = Number(t.dataset.ac); if (a.acrescimos[k]) a.acrescimos[k].texto = t.value; salvar(); saidaAlteracao(); }
+    if (E.tela === "alterar" && t.dataset.c) saidaAlteracao();
   });
   render();
   conta("visita");

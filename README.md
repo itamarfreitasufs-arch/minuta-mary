@@ -1,6 +1,6 @@
 # Minuta, Mary! — Writing AI policies | Escola de legisladores
 
-> **Versão em teste (1.5, 29 de novembro de 2026).** Novas versões podem sair a qualquer momento. Avise se algo não servir à sua instituição.
+> **Versão em teste (1.6, 29 de novembro de 2026).** Novas versões podem sair a qualquer momento. Avise se algo não servir à sua instituição.
 
 Protocolo de **Itamar Freitas** (Universidade Federal de Sergipe), preparado com assistência de IA.
 
@@ -34,10 +34,10 @@ Sem navegador: `node app/testes/rodar_node.js app` roda as cinco baterias. A val
 
 ## Agradecimento
 
-A ficha de validade da versão 1.5 nasceu da observação da advogada Clara: uma norma bem redigida não é, por isso, válida. Ela indicou a LC nº 95/1998 e os arts. 22, 24, 30, 59 e 61 da Constituição.
+A ficha de validade da versão 1.5 nasceu da observação da advogada Clara: uma norma bem redigida não é, por isso, válida. Ela indicou a LC nº 95/1998 e os arts. 22, 24, 30, 59 e 61 da Constituição. Do mesmo pedido veio, na versão 1.6, o modo de alterar uma norma que já existe (LC nº 95/1998, art. 12).
 
 ## Limites
 
-Versão em teste. As trilhas da educação básica são as mais novas. A revisão automática detecta defeitos conhecidos e não garante correção jurídica ou integral do texto. A ficha de validade usa regras fixas, sem IA: na validação cega, achou 87% dos vícios em frases que nunca tinha visto, sem alarme falso, mas não substitui a leitura de um jurista. O arquivo baixado é um `.docx` (abre no Word e no Google Docs). Firefox, Safari do iPhone e celular físico em rede lenta não foram testados. O acervo completo não integra o pacote.
+Versão em teste. As trilhas da educação básica são as mais novas. A revisão automática detecta defeitos conhecidos e não garante correção jurídica ou integral do texto. A ficha de validade usa regras fixas, sem IA: na validação cega, achou 87% dos vícios em frases que nunca tinha visto, sem alarme falso, mas não substitui a leitura de um jurista. O modo de alterar norma vigente lê a cópia colada por regras fixas: confira a leitura e o texto compilado antes de levar. O arquivo baixado é um `.docx` (abre no Word e no Google Docs). Firefox, Safari do iPhone e celular físico em rede lenta não foram testados. O acervo completo não integra o pacote.
 
 Confira a integridade com `python verificar_integridade.py`.

@@ -26,3 +26,30 @@ if(fs.existsSync(p.join(app,"testes/bateria_validade.js"))){
   avaliar("validade-superior",["dados/conteudo.js","dados/casos.js","motor.js","testes/bateria_validade.js"],null,null,"BATERIA_VALIDADE");
   avaliar("validade-basica",["dados/conteudo.js","dados/casos.js","dados/basica.js","motor.js","testes/bateria_validade.js"],"dados/basica.js","window.DADOS=window.TRILHAS.basica","BATERIA_VALIDADE_BASICA");
 }
+if(fs.existsSync(p.join(app,"testes/bateria_alteracao.js"))){
+  const ctx={console}; ctx.window=ctx; vm.createContext(ctx);
+  for(const a of ["dados/conteudo.js","dados/casos.js","motor.js","alterar.js","testes/bateria_alteracao.js"]) vm.runInContext(fs.readFileSync(p.join(app,a),'utf8'),ctx,{filename:a});
+  const B=ctx.BATERIA_ALTERACAO, A=ctx.Alterar; let ok=0; const falhas=[];
+  for(const c of B){ const e=[]; let info="";
+    try{
+      if(c.ler!==undefined){ const r=A.ler(c.ler); const cods=r.problemas.map(x=>x.codigo); info=cods.join(",");
+        if(c.artigos!==undefined&&r.artigos.length!==c.artigos)e.push("artigos "+r.artigos.length+" ≠ "+c.artigos);
+        (c.ids||[]).forEach(i=>{if(!r.dispositivos[i])e.push("sem id "+i)});
+        if(c.semProblema&&r.problemas.length)e.push("problemas: "+info);
+        (c.temProblema||[]).forEach(k=>{if(!cods.includes(k))e.push("faltou "+k)});
+        Object.entries(c.caput||{}).forEach(([k,t])=>{const d=r.dispositivos[k+".cap"]; if(!d||d.texto!==t)e.push("caput "+k+" = "+(d&&d.texto))});
+      } else {
+        const m=A.montar(c.e), {problemas}=A.revisar(c.e), cods=problemas.map(x=>x.codigo); info=cods.join(",");
+        (c.alteradora||[]).forEach(s=>{if(!m.alteradora.includes(s))e.push("alteradora sem: "+s)});
+        (c.naoAlteradora||[]).forEach(s=>{if(m.alteradora.includes(s))e.push("alteradora contém: "+s)});
+        (c.compilado||[]).forEach(s=>{if(!m.compilado.includes(s))e.push("compilado sem: "+s)});
+        (c.naoCompilado||[]).forEach(s=>{if(m.compilado.includes(s))e.push("compilado contém: "+s)});
+        (c.tem||[]).forEach(k=>{if(!cods.includes(k))e.push("faltou "+k)}); (c.naoTem||[]).forEach(k=>{if(cods.includes(k))e.push("indevido "+k)});
+        if(c.semNivel&&problemas.some(x=>x.nivel===c.semNivel))e.push("há "+c.semNivel);
+        if(process.env.VER) console.log("----"+c.nome+"\n"+m.alteradora+"\n== compilado ==\n"+m.compilado);
+      }
+    }catch(x){e.push("exceção "+x.message)}
+    if(!e.length)ok++; else falhas.push(c.nome+" -> "+e.join("; ")+" | acusou: "+info);
+  }
+  console.log(`alteracao: ${ok}/${B.length}`); falhas.forEach(f=>console.log("   FALHA "+f));
+}

@@ -210,6 +210,12 @@
   function grupoDe(c) { return GRUPOS.validade.includes(c) ? "validade" : GRUPOS.tecnica.includes(c) ? "tecnica" : "conteudo"; }
   function revisar(est) {
     const m = montar(est);
+    /* Texto escrito pela pessoa (ou texto novo de uma alteração) que entrega a nota à máquina sem correção humana (v20). */
+    const notaPelaMaquina = t => /(nota|conceito|avalia[çc]|corrig|corre[çc])/i.test(t)
+      && (/(atribu[\wà-ú]*|dad[oa]s?|feit[oa]s?|realizad[oa]s?|corrigid[oa]s?|gerad[oa]s?|calculad[oa]s?)\s+(por|pel[oa])\s+(uma |um |a |o )?(ferramenta|sistema|intelig[eê]ncia artificial|IA\b|algoritmo|programa)/i.test(t)
+        || /(ferramenta|intelig[eê]ncia artificial|\bIA)\s+(de \S+\s+)?(atribuir[aá]|corrigir[aá]|dar[aá]|avaliar[aá]|dar[aá])/i.test(t))
+      && (/\bsem (a |o )?(revis|corre[cç]|supervis|valida|confer)/i.test(t) || !/(revis|corre[cç]|supervis|valida|confer)[\wà-ú]*\s+(humana|d[oa] (professor|docente)|pel[oa] (professor|docente))/i.test(t))
+      && !/(vedad|proibid|\bn[aã]o\s|nenhum|jamais|nunca)/i.test(t);
     const P = []; // {codigo, nivel: erro|aviso|dica, msg, fonte, art}
     const add = (codigo, nivel, msg, fonte, art) => P.push({ codigo, nivel, msg, fonte, grupo: grupoDe(codigo), art: art ? art.rotulo : null,
       dispId: art ? art.dispId || null : null, texto: art ? textoArtigo(art) : null });
@@ -218,7 +224,7 @@
     for (const a of m.artigos) {
       const txt = [a.caput, ...a.incisos, ...a.paragrafos].join(" ");
       if (a.risco && G.DADOS.riscos && G.DADOS.riscos[a.risco]) { const R = G.DADOS.riscos[a.risco]; add(R.codigo, R.nivel, R.msg, R.fonte, a); }
-      if (a.risco === "art41ix") add("VEDADO_41_IX", "erro", "Permite dar nota a trabalho escrito por IA. A Resolução proíbe sem correção humana.", "Res. CNE/CP 1/2026, art. 41, IX", a);
+      if (a.risco === "art41ix" || notaPelaMaquina(txt)) add("VEDADO_41_IX", "erro", "Permite dar nota a trabalho escrito por IA. A Resolução proíbe sem correção humana.", "Res. CNE/CP 1/2026, art. 41, IX", a);
       if (a.risco === "art41x" || (/detec/i.test(txt) && /(nota zero|reprova|san[cç][aã]o|pena)/i.test(txt) && !/indício|exclusiva/i.test(txt)))
         add("VEDADO_41_X", "erro", "Pune com base em detector de IA. A Resolução proíbe sanção baseada só nesse resultado.", "Res. CNE/CP 1/2026, art. 41, X", a);
       if (a.tipo === "obrigacao" || a.tipo === "consequencia") {
@@ -249,6 +255,8 @@
     if (livre) {
       const t = [livre.caput, ...livre.incisos, ...livre.paragrafos].join(" ");
       const PESSOA = "(discentes?|docentes?|estudantes?|alunos?|pesquisador(es)?|professor(es|as?)?|servidor(es|as?)?|pessoas?|membros?|fam[ií]lias?|respons[aá]ve(l|is)|pais|orientador(es)?|bolsistas?|candidat[oa]s?)";
+      /* "sem consentimento" só protege numa proibição; numa permissão ("poderá compartilhar ... sem consentimento") é o contrário. */
+      const PERMITE_SEM = /\b(poder[aá]o?|pode|podem|fica(m)? autorizad[oa]s?|[ée] permitid[oa])(?=[\s,])[^.]*\bsem (o |a )?(consentimento|autoriza[cç][aã]o)/i;
       const protetiva = /(^|[,;:]\s*)((é|fica|ficam) (vedad|proibid)|N[aã]o se |Ningu[eé]m ser[aá])|\b(vedad[oa]s?|proibid[oa]s?) (decidir|aplicar|usar|utilizar|inserir|ceder|adotar|atribuir|coletar|tratar|compartilhar)|\bn[aã]o (inserir[aã]o|inserir|ser[aã]o (inserid|compartilhad|coletad|usad)|se exigir[aá])|\bsem (contrato|consentimento|autoriza[cç][aã]o)/i;
       const remete = /(nos termos d|na forma d|conforme (o |a )?(regime|regimento|estatuto|lei|resolu)|previst[oa]s? n[oa] (regime|regimento|estatuto|lei)|regime disciplinar|regimento (geral|escolar|interno)|estatuto)/i;
       const PENA = /\b(suspen[sd]|advert[eê]ncia|advertid|repreen[sd]|deslig|expuls|jubil|afastad|impedid[oa] de (cursar|se matricular|matricular|participar|frequentar)|cancela\w* (d[ao] |a )?matr[ií]cula|matr[ií]cula cancelada|transfer\w* compuls|transferid[oa] (de|para outra) (turma|escola|turno|unidade)|demiss|demitid|retid[oa]|bloquead[oa]|exclu[ií]d[oa] d[oa]|proibid[oa] de|multa\b|perd(a|er[aá]) (d[ao] |a |o )?(bolsa|vaga|v[ií]nculo|direito)|(bolsa|aux[ií]lio)[^.]{0,40}(cortad|cancelad)|corte d[ao] (bolsa|aux[ií]lio))/i;
@@ -263,7 +271,7 @@
       else if (livre.tipo === "consequencia" && RESTRINGE.test(t) && !remete.test(t) && ((inst.naoPode || []).some(x => /san[cç][aã]o|pena/i.test(x)) || inst.id === "docente"))
         add("SANCAO_FORA_COMPETENCIA", "aviso", "Esta consequência restringe um direito do estudante e não remete ao regime disciplinar. Se ela for além de uma medida acadêmica (refazer, nova entrega, reavaliação, nota), é pena, e esta instância não pode criá-la.",
           "CF, art. 5º, II e LV; Lei nº 9.784/1999, art. 2º", livre);
-      if (((/\bdados\b/i.test(t) && /(biom[eé]tric|pessoa(l|is)|sens[ií]ve(l|is)|coletar|coleta|armazen|reten[cç]|compartilh|monitora)/i.test(t)) || /(biom[eé]tri|facia(l|is)|reconhecimento de (voz|rosto)|impress(ão|ões) digita|grava[cç](ão|ões)|imagens? d[oa]s? (alunos|estudantes|discentes|candidatos|crian)|conversas d[oa]s|hist[oó]rico de navega|localiza[cç][aã]o d[oa]s|geolocaliza|(gravar|gravar[aá]|grava) (a |as )?(voz|imagem|imagens|rosto)|monitorar (o|a|os|as) |fotograf|fotos? d[oa]s (alunos|estudantes|discentes|crian)|nome e (a |o )?(matr[ií]cula|CPF|endere)|\\bCPF\\b|hist[oó]rico escolar|armazenad[oa]s?)/i.test(t)) && !protetiva.test(t) && !/(13\.709|LGPD|Lei Geral de Prote[cç][aã]o de Dados)/i.test(t))
+      if (((/\bdados\b/i.test(t) && /(biom[eé]tric|pessoa(l|is)|sens[ií]ve(l|is)|coletar|coleta|armazen|reten[cç]|compartilh|monitora)/i.test(t)) || /(biom[eé]tri|facia(l|is)|reconhecimento de (voz|rosto)|impress(ão|ões) digita|grava[cç](ão|ões)|imagens? d[oa]s? (alunos|estudantes|discentes|candidatos|crian)|conversas d[oa]s|hist[oó]rico de navega|localiza[cç][aã]o d[oa]s|geolocaliza|(gravar|gravar[aá]|grava) (a |as )?(voz|imagem|imagens|rosto)|monitorar (o|a|os|as) |fotograf|fotos? d[oa]s (alunos|estudantes|discentes|crian)|nome e (a |o )?(matr[ií]cula|CPF|endere)|\\bCPF\\b|hist[oó]rico escolar|armazenad[oa]s?)/i.test(t)) && (!protetiva.test(t) || PERMITE_SEM.test(t)) && !/(13\.709|LGPD|Lei Geral de Prote[cç][aã]o de Dados)/i.test(t))
         add("DADOS_PESSOAIS_LEI", "aviso", "O tratamento de dados pessoais é regulado por lei federal (LGPD), e legislar sobre o tema é competência da União. A norma local não cria regra própria de coleta ou guarda: remete à LGPD, indica a base legal e o encarregado, e só organiza o procedimento.",
           "CF, art. 22, XXX; Lei nº 13.709/2018, arts. 7º, 11 e 14", livre);
       if (/(pertenc|titular|propriedade intelectual|direitos? autora(l|is)|direitos (patrimoniais|morais)|cess[aã]o de direitos|cede\w* [^.]*direito|considera-se autor|ser[aá] (considerad|reconhecid)[oa] autor)/i.test(t) && !/(9\.610|Lei de Direitos Autorais)/i.test(t))
@@ -377,5 +385,5 @@
     return { minuta: m, problemas: P };
   }
 
-  G.Motor = { grupoDe, publicosDe, publicosDaMinuta, normalizar, ordinal, romano, rotuloArt, rotuloPar, montar, revisar, textoMinuta, textoArtigo, blocos, instancia, dispositivo, aplicavel, escolhidos, preencher };
+  G.Motor = { grupoDe, epigrafe, ementa, preambulo, publicosDe, publicosDaMinuta, normalizar, ordinal, romano, rotuloArt, rotuloPar, montar, revisar, textoMinuta, textoArtigo, blocos, instancia, dispositivo, aplicavel, escolhidos, preencher };
 })(typeof window !== "undefined" ? window : globalThis);
