@@ -119,6 +119,19 @@ Texto usado: cópia da ABMES do Diário Oficial da União de 12/11/2026 (Ediçã
 ### 2.2 Técnica legislativa
 
 - **Lei Complementar nº 95/1998**, art. 10 (articulação: artigo, parágrafo, inciso, alínea; ordinal até o nono e cardinal a partir do décimo) e art. 1º, parágrafo único (aplica-se "no que couber" aos atos do Executivo).
+- Desde a versão 1.5, também: art. 7º (objeto e âmbito; um assunto em uma só norma), art. 8º (vigência com prazo para normas de grande repercussão), art. 9º (revogação com lista expressa) e art. 11, II, e, f e g (siglas, números por extenso, remissão expressa).
+
+### 2.2.1 Validade: competência, iniciativa e hierarquia (desde a versão 1.5)
+
+Pedido da advogada Clara: "uma lei tecnicamente bem redigida não é, necessariamente, uma lei constitucionalmente válida". Os atos que o app redige não são leis (não estão no art. 59 da Constituição); são atos normativos abaixo da lei. Por isso os artigos indicados entram por analogia:
+
+- **CF, art. 5º, II, XXXIX e LV**: sem base em lei, estatuto ou regimento, a norma local não cria pena nem dever geral; a pena é aplicada em processo com defesa (Lei nº 9.784/1999, art. 2º, nas federais).
+- **CF, art. 22**: dados pessoais (XXX), direito civil e autoral (I) e diretrizes e bases da educação (XXIV) são matéria da União. A norma local remete à lei e organiza o procedimento.
+- **CF, arts. 24, IX, 30 e 211; LDB, arts. 10 e 11**: cada conselho de educação normatiza o seu sistema de ensino.
+- **CF, arts. 37, 48, X, e 61, § 1º, II, a**: cargo, função e remuneração dependem de lei de iniciativa do Executivo; a autonomia do art. 207 não os cria.
+- **CF, arts. 59 e 61, por analogia**: o regimento diz quem pode propor cada matéria ao colegiado; proposta de quem não tem iniciativa é vício de forma.
+
+As regras de conteúdo valem para o texto próprio da pessoa ("Um dispositivo seu"); os modelos do app já são filtrados por instância. Regras que protegem direitos (vedações) não disparam alarme.
 - **Decreto nº 12.002/2024**, que revogou os Decretos nº 9.191/2017 e nº 10.139/2019. Vale para a administração federal direta, autárquica e fundacional (inclui as universidades federais). Usado no app: art. 3º e Anexo (diagnóstico prévio), art. 4º (estrutura e fundamento de validade no preâmbulo), art. 6º (objeto e âmbito nos primeiros artigos), art. 7º (um só objeto), art. 9º (portaria e instrução normativa para autoridade singular; resolução para colegiado), art. 10 (vedado aprovar ato normativo por despacho), art. 11 (clareza, precisão e ordem lógica), art. 15 (proibida a cláusula "revogam-se as disposições em contrário"), arts. 16 a 18 (vigência expressa), arts. 27 a 30 (consulta pública).
 - Para instituições estaduais e privadas, o decreto é tratado como boa prática, e o app avisa isso.
 
@@ -218,7 +231,8 @@ Arquitetura: `index.html` (estrutura e estilo), `app.js` (telas), `motor.js` (re
 
 ## 9. Limites e próximos passos
 
-- Minuta de apoio, sem valor jurídico; a revisão automática procura defeitos conhecidos e não garante que um texto escrito pela pessoa esteja certo. A síntese de técnica legislativa e de competências não é parecer jurídico.
+- Minuta de apoio, sem valor jurídico; a revisão automática procura defeitos conhecidos e não garante que um texto escrito pela pessoa esteja certo. A ficha de validade usa regras fixas: na última rodada cega, achou 13 de 15 vícios (87%), sem alarme falso (`app/testes/RELATORIO_validade.md`).
+- Falta o modo de alterar norma vigente (LC nº 95/1998, art. 12: nova redação, "(NR)", acréscimo com letra, sem renumerar). A síntese de técnica legislativa e de competências não é parecer jurídico.
 - A saída em Word é um `.doc` (HTML que o Word abre), não `.docx` nativo.
 - Próxima versão: quatro trilhas (nível: educação básica ou superior; alcance: sala de aula ou instituição), com conteúdo e bateria próprios por trilha, motor comum e a trilha atual congelada como regressão.
 
@@ -226,7 +240,7 @@ Arquitetura: `index.html` (estrutura e estilo), `app.js` (telas), `motor.js` (re
 
 ## 10. Histórico (26/11/2026)
 
-Varredura e auditoria de apps → acervo multilateral → proposta de desenho → escola de legisladores e técnica legislativa → v1 construída e testada → exemplos explicados, amostras nos campos, revisão com conserto → teste de leigo e testador independente → cobertura contra 300 dúvidas, públicos e conflitos → publicação → identidade visual (marca, paleta, trilha de passos) → impressão e PDF → ajustes a partir de fotos do celular do autor → teste final e correção do preâmbulo → contador anônimo de visitas → nota de método com o lugar, o tempo, a justificativa e os três textos do autor → ajustes de conteúdo a partir dos ensaios (versão publicada 13) → quatro trilhas, com a escola e o professor da educação básica (versão publicada 14) → instalável no celular, sem loja (versão publicada 15) → arquivo .docx e saída clara do exemplo (versão publicada 16) → consequências para professores, gestores e estudantes do Ensino Médio, a pedido da turma (versão publicada 17).
+Varredura e auditoria de apps → acervo multilateral → proposta de desenho → escola de legisladores e técnica legislativa → v1 construída e testada → exemplos explicados, amostras nos campos, revisão com conserto → teste de leigo e testador independente → cobertura contra 300 dúvidas, públicos e conflitos → publicação → identidade visual (marca, paleta, trilha de passos) → impressão e PDF → ajustes a partir de fotos do celular do autor → teste final e correção do preâmbulo → contador anônimo de visitas → nota de método com o lugar, o tempo, a justificativa e os três textos do autor → ajustes de conteúdo a partir dos ensaios (versão publicada 13) → quatro trilhas, com a escola e o professor da educação básica (versão publicada 14) → instalável no celular, sem loja (versão publicada 15) → arquivo .docx e saída clara do exemplo (versão publicada 16) → consequências para professores, gestores e estudantes do Ensino Médio, a pedido da turma (versão publicada 17) → ficha de validade e técnica da LC nº 95/1998, a partir da observação da advogada Clara (versão publicada 19, 29/11/2026).
 
 Ajustes da versão publicada 13, tirados dos ensaios do autor:
 - Declaração de uso: "relevante" inclui o uso que alterou o conjunto de fontes, como a sugestão de termos de busca numa revisão bibliográfica (ensaio B, ambiguidade).

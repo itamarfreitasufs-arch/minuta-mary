@@ -1,5 +1,18 @@
 # Histórico de alterações
 
+## 1.5 — 29 de novembro de 2026 — experimental (versão publicada 19)
+
+Crédito: a advogada **Clara** observou que "uma lei tecnicamente bem redigida não é, necessariamente, uma lei constitucionalmente válida" e indicou a LC nº 95/1998 (arts. 7º a 11) e a Constituição (arts. 22, 24, 30, 59 e 61). Esta versão responde a essa observação.
+
+- **Ficha de validade** na revisão (passo 7): os problemas aparecem em três grupos, validade (competência, iniciativa, hierarquia), técnica legislativa (LC nº 95/1998) e conteúdo (Resolução CNE/CP nº 1/2026 e quadro teórico).
+- Novas regras de validade para o "dispositivo seu": pena criada por quem não pode criá-la (SANCAO_FORA_COMPETENCIA; CF, art. 5º, II, XXXIX e LV); regra própria sobre dados pessoais (DADOS_PESSOAIS_LEI; CF, art. 22, XXX, e LGPD); titularidade autoral (AUTORIA_LEI; CF, art. 22, I, e Lei nº 9.610/1998); criação de cargo, função ou remuneração (RESERVA_LEGAL; CF, arts. 37, 48 e 61, por simetria); dever geral criado por ato de autoridade singular sem base (INOVACAO_SEM_BASE); tarefa atribuída a órgão superior (COMPETENCIA_ALHEIA); conselho municipal normatizando escolas estaduais (SISTEMA_ALHEIO; CF, arts. 24, 30 e 211, e LDB, arts. 10 e 11). Regras que protegem direitos (vedações) não disparam alarme.
+- Iniciativa: novo campo "Quem propõe esta norma" no passo 1, para colegiados, e dica INICIATIVA quando fica vazio (regimento; por analogia, CF, arts. 59 e 61).
+- Técnica da LC nº 95/1998: remissão vaga como "artigo anterior" (art. 11, II, g); sigla sem explicação (art. 11, II, e); número em algarismo (art. 11, II, f); vigência imediata em política de toda a instituição ou rede (art. 8º); cláusula de revogação com lista expressa gerada a partir do novo campo "Norma anterior que esta revoga" no passo 6 (art. 9º), e dica quando não há (arts. 7º, IV, e 9º).
+- As fontes da revisão e da minuta passam a citar a LC nº 95/1998 ao lado do Decreto nº 12.002/2024.
+- Nova bateria congelada `app/testes/bateria_validade.js` (35 casos, hash gravado antes da primeira rodada). A v18 passava 16 de 35, só os controles e um vício; a v19 passa 35 de 35. As três baterias antigas mantêm os resultados de antes (26/27, 25/27, 14/14).
+- Validação cega em cinco rodadas, com frases novas a cada rodada, e conferência de alarmes falsos sobre os 333 textos-modelo do app: ver `app/testes/RELATORIO_validade.md`.
+- Ainda não há modo de alterar norma vigente (LC nº 95/1998, art. 12): fica para a próxima versão.
+
 ## 1.4 — 27 de novembro de 2026 — experimental
 
 - Tema "Se o professor ou o gestor descumprir" (universidade e escola): o ato feito contra a norma não vale e é refeito por pessoa; registro; remessa ao regime disciplinar. A opção "Punir o professor diretamente" é o erro comum: a revisão a aponta (SANCAO_SEM_COMPETENCIA), porque a pena de servidor ou empregado vem da lei ou do contrato.

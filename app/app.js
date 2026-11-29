@@ -18,7 +18,7 @@
     ["disp", "5 Dispositivos"], ["final", "6 Revisão e vigência"], ["rev", "7 Revisão do legislador"], ["minuta", "8 A minuta"]
   ];
   const novo = () => ({ tela: "inicio", instancia: TRILHA === "basica" ? "escola" : (PREF.alcance === "aula" ? "docente" : "ppg"), esfera: TRILHA === "superior" ? "federal" : "estadual", orgao: "", instituicao: "", chefia: "",
-    fundamento: "", normaSuperior: "", signatario: "", licenciatura: false, diagnostico: {}, modo: "regular",
+    fundamento: "", normaSuperior: "", iniciativa: "", revoga: "", signatario: "", licenciatura: false, diagnostico: {}, modo: "regular",
     selecoes: {}, publicos: (D.publicosPadrao || ["discente", "docente", "orientador", "banca", "gestao"]).slice(), revisaoAnos: 2, vigenciaDias: 0, livre: { texto: "" }, verTipos: true });
   let E;
   const carregar = () => { try { E = Object.assign(novo(), JSON.parse(localStorage.getItem(chave()) || "{}")); } catch (e) { E = novo(); } };
@@ -188,6 +188,7 @@
       <div><label class="campo">Quem acompanha a norma</label><input type="text" data-c="chefia" value="${esc(E.chefia)}" placeholder="Ex.: ${esc(inst.chefia)}"><div class="ex">Quem vai divulgar e acompanhar a norma. Escreva com o artigo: "${esc(TX("exChefia", "a Coordenação do Programa"))}".</div></div>
     </div>
     ${inst.id !== "docente" ? `<label class="campo">Fundamento da competência</label><input type="text" data-c="fundamento" value="${esc(E.fundamento)}" placeholder="Ex.: ${esc(TX("exFundamento", "o art. 12, inciso II, do Regimento Interno do Programa"))}"><div class="ex">Qual artigo da lei ou do regimento dá à sua instância o poder de fazer esta norma. Se não souber, deixe em branco: a minuta marca o lugar.</div>
+    ${inst.colegiado ? `<label class="campo">Quem propõe esta norma ao colegiado (iniciativa)</label><input type="text" data-c="iniciativa" value="${esc(E.iniciativa || "")}" placeholder="Ex.: ${esc(TX("exIniciativa", "a Coordenação do Programa, nos termos do art. 8º do Regimento Interno"))}"><div class="ex">Uma norma bem escrita pode ser inválida se foi proposta por quem não tem iniciativa sobre o assunto. Confira no regimento quem pode propor, o quórum de aprovação e se há parecer prévio.</div>` : ""}
     <label class="campo">Norma superior a observar (opcional)</label><input type="text" data-c="normaSuperior" value="${esc(E.normaSuperior)}" placeholder="Ex.: ${esc(TX("exNormaSuperior", "Resolução CONSEPE nº 00/2026, que estabelece as normas gerais da pós-graduação"))}">` : ""}
     <label class="campo">A quem a norma se dirige</label><div class="ex">Estas marcas servem para conferir: na revisão, o app avisa se algum público ficou sem regra. Elas não tiram artigos; para isso, ajuste os temas no passo 5.</div>
     <div class="linha">${D.publicos.map(p => `<label class="opcao" style="flex:0 1 auto"><input type="checkbox" data-pub="${p.id}" ${(E.publicos || []).includes(p.id) ? "checked" : ""}> ${esc(p.nome)}</label>`).join("")}</div>
@@ -283,11 +284,12 @@
   };
 
   T.final = () => `<h2>6. Revisão e vigência</h2>
-    <div class="licao"><b>Toda norma diz quando nasce e quando será revista.</b> A vigência tem de ser expressa (Decreto nº 12.002/2024, arts. 16 a 18), e a Resolução exige revisão periódica das políticas de IA (art. 12, § 2º). Não use "revogam-se as disposições em contrário" (art. 15): se houver norma anterior, diga qual se revoga.</div>
+    <div class="licao"><b>Toda norma diz quando nasce e quando será revista.</b> A vigência tem de ser expressa (LC nº 95/1998, art. 8º; Decreto nº 12.002/2024, arts. 16 a 18), com prazo para a norma ser conhecida quando ela alcança toda a instituição ou toda a rede, e a Resolução exige revisão periódica das políticas de IA (art. 12, § 2º). Não use "revogam-se as disposições em contrário" (art. 15): se houver norma anterior, diga qual se revoga.</div>
     <div class="linha">
       <div><label class="campo">Rever a cada</label><select data-c="revisaoAnos">${[0, 1, 2, 3, 4].map(n => `<option value="${n}" ${Number(E.revisaoAnos) === n ? "selected" : ""}>${n === 0 ? "não prever revisão" : n + (n === 1 ? " ano" : " anos")}</option>`).join("")}</select></div>
       ${E.modo === "orientar" || E.instancia === "docente" ? "" : `<div><label class="campo">Entra em vigor</label><select data-c="vigenciaDias">${[[0, "na data da publicação"], [30, "30 dias após a publicação"], [60, "60 dias após a publicação"], [90, "90 dias após a publicação"]].map(([n, r]) => `<option value="${n}" ${Number(E.vigenciaDias) === n ? "selected" : ""}>${r}</option>`).join("")}</select></div>`}
     </div>
+    ${E.modo === "orientar" || E.instancia === "docente" ? "" : `<label class="campo">Norma anterior que esta revoga (opcional)</label><input type="text" data-c="revoga" value="${esc(E.revoga || "")}" placeholder="Ex.: a Resolução nº 5/2025 deste Colegiado"><div class="ex">Se a instância já tem norma sobre uso de IA, escreva qual. A minuta gera a cláusula de revogação com a lista expressa (LC nº 95/1998, art. 9º). Mais de uma? Separe por ponto e vírgula.</div>`}
     <label class="campo">Quem assina</label><input type="text" data-c="signatario" value="${esc(E.signatario)}" placeholder="Ex.: Maria da Silva — ${esc(Object.assign({}, TX("signatarios", {}), {conselho:"Presidente do Conselho Universitário",reitoria:"Reitora",proreitoria:"Pró-Reitora de Pós-Graduação",ppg:"Presidente do Colegiado do Programa",curso:"Coordenadora do Curso",extensao:"Coordenadora do Programa de Extensão",docente:"Professora responsável pela disciplina"}, TX("signatarios", {}))[E.instancia]||"cargo")}">
     ${botoes("disp", "rev", "Revisar a minuta")}`;
 
@@ -341,8 +343,22 @@
       REMISSAO_SEM_ALVO: { opcoes: [{ rotulo: "Consertar: incluir o capítulo de consequências", depois: textoVariante(M.dispositivo("consequencias"), 0), acao: () => { E.selecoes.consequencias = 0; } }], passo: "disp", alvo: "consequencias" },
       VAZIA: { opcoes: [], nota: "No passo 5, marque ao menos uma opção em algum tema.", passo: "disp" },
       GUIA_NAO_OBRIGA: { opcoes: [], nota: "Nada a fazer, se você quer só orientar. Para obrigar, volte ao passo 3 e escolha \"Regular\".", passo: "modo" },
+      VIGENCIA_IMEDIATA: { opcoes: [{ rotulo: "Consertar: entrar em vigor 30 dias após a publicação", depois: "Esta norma entra em vigor após decorridos 30 dias de sua publicação.", acao: () => { E.vigenciaDias = 30; } }], passo: "final" },
+      SEM_REVOGACAO: { opcoes: [], nota: "Se existe norma anterior sobre o mesmo assunto, escreva qual no passo 6, campo \"Norma anterior que esta revoga\". Se não existe, ignore esta dica.", passo: "final" },
+      INICIATIVA: { opcoes: [], nota: "No passo 1, campo \"Quem propõe esta norma\", diga quem apresentou a proposta e confira no regimento se ele pode propor sobre o assunto.", passo: "quem" },
       ESFERA: { opcoes: [], nota: TX("esferaConserto", "Nada a consertar. Só confira as regras de redação do seu estado ou do estatuto da instituição."), passo: null }
     };
+    const LIVRE_V = { SANCAO_FORA_COMPETENCIA: "Troque a pena por remissão: \"O descumprimento será comunicado à coordenação, para apuração nos termos do regime disciplinar do Regimento Geral.\"",
+      DADOS_PESSOAIS_LEI: "Remeta à lei: \"O tratamento de dados pessoais observará a Lei nº 13.709, de 14 de agosto de 2018 (LGPD)\", e diga só o procedimento local.",
+      AUTORIA_LEI: "Não decida quem é o dono da obra. Exija a declaração do uso e remeta à Lei nº 9.610, de 19 de fevereiro de 1998.",
+      RESERVA_LEGAL: "Em vez de criar cargo ou pagamento, designe servidores que já existem: \"A Reitoria designará, entre os servidores...\"",
+      INOVACAO_SEM_BASE: "Indique a norma que este artigo regulamenta (\"conforme a Resolução nº ... do Conselho\") ou leve a regra ao colegiado competente.",
+      COMPETENCIA_ALHEIA: "Troque \"Compete ao órgão superior\" por uma proposta: \"A Coordenação proporá ao Conselho...\".",
+      SISTEMA_ALHEIO: "Limite o alcance às escolas do sistema municipal de ensino.",
+      REMISSAO_VAGA: "Troque \"anterior\", \"seguinte\", \"acima\" pelo número do dispositivo, por exemplo \"no art. 3º\".",
+      SIGLA_SEM_EXPLICACAO: "Na primeira vez, escreva por extenso e ponha a sigla entre parênteses: \"Projeto Pedagógico de Curso (PPC)\".",
+      NUMERO_ALGARISMO: "Escreva o número por extenso: \"quinze dias\", \"dez por cento\"." };
+    if (LIVRE_V[p.codigo]) return { opcoes: [], nota: LIVRE_V[p.codigo], passo: "disp", alvo: "livre" };
     return G[p.codigo] || { opcoes: [], passo: "disp" };
   }
   function cartaoProblema(p, i) {
@@ -367,7 +383,12 @@
     <div class="licao"><b>Como revisar.</b> Leia cada cartão de cima para baixo. Ele mostra o artigo <b>como está</b>, explica o defeito e mostra <b>como poderia ficar</b>. Clique no botão azul <b>Consertar</b> para o app trocar pela redação correta. Se preferir escrever, clique em <b>Corrigir eu mesmo</b>: o app abre o passo certo e mostra um botão para voltar aqui. A lista se atualiza sozinha. <i>A revisão procura defeitos conhecidos; ela não garante que um texto escrito por você esteja certo. Leia a minuta inteira antes de levar.</i><br>
     <span style="color:var(--vermelho)">■</span> <b>Problema:</b> resolva antes de levar ao colegiado (contraria a Resolução, a técnica ou falta parte essencial). <span style="color:var(--laranja)">■</span> <b>Aviso:</b> vale corrigir, mas não impede. <span style="color:var(--acento)">■</span> <b>Dica:</b> sugestão.</div>
     <p><b>${n("erro")}</b> problema(s), <b>${n("aviso")}</b> aviso(s), <b>${n("dica")}</b> dica(s).</p>
-    ${problemas.length ? problemas.map((p, i) => cartaoProblema(p, i)).join("") : `<div class="cartao">Nenhum dos defeitos que o app sabe procurar foi encontrado. Siga para o passo 8 e leia a minuta inteira.</div>`}
+    ${problemas.length ? [["validade", "Ficha de validade: competência, iniciativa e hierarquia", "Uma norma bem redigida não é, por isso, válida. Aqui o app confere se a instância pode fazer o que o texto faz, se a matéria não é reservada à lei e quem propõe."],
+        ["tecnica", "Técnica legislativa (LC nº 95/1998)", "Como a norma se escreve: articulação, clareza, precisão, vigência e revogação."],
+        ["conteudo", "Conteúdo: Resolução CNE/CP nº 1/2026 e quadro teórico", "O que a norma diz: piso nacional, vedações e tipos de prescrição."]]
+      .map((g, k) => [g, k, Math.min(3, ...problemas.filter(p => (p.grupo || "conteudo") === g[0]).map(p => ord[p.nivel]))])
+      .sort((x, y) => x[2] - y[2] || x[1] - y[1]).map(x => x[0])
+      .map(([g, tit, sub]) => { const l = problemas.map((p, i) => [p, i]).filter(([p]) => (p.grupo || "conteudo") === g); return l.length ? `<h3 style="margin-top:18px">${esc(tit)}</h3><div class="ex">${esc(sub)}</div>` + l.map(([p, i]) => cartaoProblema(p, i)).join("") : ""; }).join("") : `<div class="cartao">Nenhum dos defeitos que o app sabe procurar foi encontrado. Siga para o passo 8 e leia a minuta inteira.</div>`}
     ${botoes("final", "minuta", "Ver a minuta")}`;
   };
 

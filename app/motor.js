@@ -70,7 +70,7 @@
     const artigos = []; // {cap, tipo, caput, incisos, paragrafos, origem, ficha, risco}
     const nomeNorma = guia ? "Este Guia" : (inst.id === "docente" ? "Este plano" : "Esta " + ato);
 
-    artigos.push({ cap: "_pre", tipo: "preliminar", origem: "Decreto nº 12.002/2024, art. 6º (objeto e âmbito nos primeiros dispositivos)",
+    artigos.push({ cap: "_pre", tipo: "preliminar", origem: "LC nº 95/1998, art. 7º; Decreto nº 12.002/2024, art. 6º (objeto e âmbito nos primeiros dispositivos)",
       caput: nomeNorma + " dispõe sobre o uso de ferramentas de inteligência artificial " + TX("objeto", "nas atividades de ensino, pesquisa e elaboração de trabalhos acadêmicos") + " " + alcance(est) + ".",
       paragrafos: [nomeNorma + " observa as diretrizes da Resolução CNE/CP nº 1, de 11 de novembro de 2026, " + (TX("politica", null) || ("e a política institucional de uso de inteligência artificial" + (est.instituicao ? " da " + est.instituicao : ""))) + "."],
       ficha: { conteudo: "definir objeto e âmbito", destinatario: "toda a unidade", ocasiao: "—", condicao: "—", meio: "—" } });
@@ -104,9 +104,20 @@
       caput: nomeNorma + " será revist" + (guia || ato === "Plano de Ensino" ? "o" : "a") + " a cada " + anos + (anos === 1 ? " ano" : " anos") +
              " ou quando houver alteração " + TX("revisaoMotivo", "da política institucional ou das diretrizes nacionais") + ", por proposta " + contrai("de", chefiaDe(est)) + ".",
       ficha: { conteudo: "rever a norma", destinatario: chefiaDe(est), ocasiao: "a cada " + anos + " anos", condicao: "—", meio: "organização" } });
+    const revoga = (est.revoga || "").trim().replace(/[.;]\s*$/, "");
+    if (!guia && inst.id !== "docente" && revoga) {
+      const itens = revoga.split(/\s*;\s*/).filter(Boolean);
+      const comArtigo = t => (/^(a|o|as|os)\s/i.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : "a " + t);
+      const um = itens.length === 1 ? comArtigo(itens[0]) : "";
+      const g = /^(os|as)\s/.test(um) ? (/^os/.test(um) ? "Ficam revogados " : "Ficam revogadas ") : (/^o\s/.test(um) ? "Fica revogado " : "Fica revogada ");
+      artigos.push({ cap: "_fin", tipo: "final", origem: "LC nº 95/1998, art. 9º (cláusula de revogação com lista expressa)",
+        caput: itens.length > 1 ? "Ficam revogados:" : g + um + ".",
+        incisos: itens.length > 1 ? itens.map((t, i) => comArtigo(t) + (i === itens.length - 1 ? "." : ";")) : [],
+        ficha: { conteudo: "revogar norma anterior", destinatario: "—", ocasiao: "—", condicao: "—", meio: "—" } });
+    }
     if (!guia && inst.id !== "docente") {
       const dias = Number(est.vigenciaDias) || 0;
-      artigos.push({ cap: "_fin", tipo: "final", origem: "Decreto nº 12.002/2024, arts. 16 a 18 (vigência expressa)",
+      artigos.push({ cap: "_fin", tipo: "final", origem: "LC nº 95/1998, art. 8º; Decreto nº 12.002/2024, arts. 16 a 18 (vigência expressa)",
         caput: nomeNorma + " entra em vigor " + (dias > 0 ? "após decorridos " + dias + " dias de sua publicação." : "na data de sua publicação."),
         ficha: { conteudo: "fixar a vigência", destinatario: "—", ocasiao: "—", condicao: "—", meio: "—" } });
     }
@@ -190,10 +201,17 @@
 
   /* ---------- revisão do legislador ---------- */
   const VAGAS = [/sempre que poss[ií]vel/i, /\binadequad[oa]\b/i, /\bindevid[oa]\b/i, /\badequad[oa]\b(?! (às|aos|a|ao) )/i, /quando cab[ií]vel/i];
+  const GRUPOS = {
+    validade: ["SANCAO_FORA_COMPETENCIA", "SANCAO_SEM_COMPETENCIA", "DADOS_PESSOAIS_LEI", "AUTORIA_LEI", "RESERVA_LEGAL", "INOVACAO_SEM_BASE",
+      "COMPETENCIA_ALHEIA", "COMPETENCIA", "SISTEMA_ALHEIO", "INICIATIVA", "SEM_FUNDAMENTO", "DOCENTE_PENA", "ESFERA", "GUIA_NAO_OBRIGA"],
+    tecnica: ["REMISSAO_VAGA", "SIGLA_SEM_EXPLICACAO", "NUMERO_ALGARISMO", "VIGENCIA_IMEDIATA", "SEM_REVOGACAO", "REVOGACAO_GENERICA",
+      "TERMO_VAGO", "DUPLICIDADE", "REMISSAO_SEM_ALVO", "CONFLITO_REDACAO", "SEM_REVISAO"]
+  };
+  function grupoDe(c) { return GRUPOS.validade.includes(c) ? "validade" : GRUPOS.tecnica.includes(c) ? "tecnica" : "conteudo"; }
   function revisar(est) {
     const m = montar(est);
     const P = []; // {codigo, nivel: erro|aviso|dica, msg, fonte, art}
-    const add = (codigo, nivel, msg, fonte, art) => P.push({ codigo, nivel, msg, fonte, art: art ? art.rotulo : null,
+    const add = (codigo, nivel, msg, fonte, art) => P.push({ codigo, nivel, msg, fonte, grupo: grupoDe(codigo), art: art ? art.rotulo : null,
       dispId: art ? art.dispId || null : null, texto: art ? textoArtigo(art) : null });
     const inst = m.inst;
 
@@ -204,7 +222,7 @@
       if (a.risco === "art41x" || (/detec/i.test(txt) && /(nota zero|reprova|san[cç][aã]o|pena)/i.test(txt) && !/indício|exclusiva/i.test(txt)))
         add("VEDADO_41_X", "erro", "Pune com base em detector de IA. A Resolução proíbe sanção baseada só nesse resultado.", "Res. CNE/CP 1/2026, art. 41, X", a);
       if (a.tipo === "obrigacao" || a.tipo === "consequencia") {
-        if (VAGAS.some(r => r.test(a.caput))) add("TERMO_VAGO", "aviso", "Termo vago (\"sempre que possível\", \"inadequado\", \"indevido\"): quem cumpre não sabe o que fazer, e quem apura não sabe o que provar.", "Decreto nº 12.002/2024, art. 11, II, d", a);
+        if (VAGAS.some(r => r.test(a.caput))) add("TERMO_VAGO", "aviso", "Termo vago (\"sempre que possível\", \"inadequado\", \"indevido\"): quem cumpre não sabe o que fazer, e quem apura não sabe o que provar.", "LC nº 95/1998, art. 11, II, a e c; Decreto nº 12.002/2024, art. 11, II, d", a);
         const dest = (a.ficha.destinatario || "").toLowerCase();
         if (!dest || dest === "—" || /não identificado/.test(dest)) add("SEM_DESTINATARIO", "erro", "Obrigação sem destinatário: diga quem deve cumprir.", "von Wright: destinatário é componente da prescrição", a);
       }
@@ -213,7 +231,7 @@
       if (a.tipo === "proibicao" && !(a.risco && G.DADOS.riscos && G.DADOS.riscos[a.risco]) && /vedado o uso de (ferramentas de )?(intelig[eê]ncia artificial|ia)\b(?! para)/i.test(a.caput) && !/para|na produção|nas seguintes/i.test(a.caput.split(/intelig[eê]ncia artificial|\bIA\b/i)[1] || ""))
         add("PROIBICAO_GENERICA", "aviso", "Proibição genérica: diga em que tarefa o uso é vedado. A própria Resolução permite usos de apoio (arts. 25 e 38).", "Quadro teórico: conteúdo da proibição", a);
       if (/revogam-se as disposi[cç][oõ]es em contr[aá]rio/i.test(txt))
-        add("REVOGACAO_GENERICA", "erro", "A cláusula \"revogam-se as disposições em contrário\" não deve ser usada: liste o que se revoga.", "Decreto nº 12.002/2024, art. 15, § 1º", a);
+        add("REVOGACAO_GENERICA", "erro", "A cláusula \"revogam-se as disposições em contrário\" não deve ser usada: liste o que se revoga.", "LC nº 95/1998, art. 9º; Decreto nº 12.002/2024, art. 15, § 1º", a);
       if (a.tipo === "consequencia" && !/(chefia|coordena|inst[aâ]ncia|comiss|colegiado|examinad|apura)/i.test(txt))
         add("SEM_APURACAO", "aviso", "Consequência sem quem apura nem direito de manifestação do interessado.", "Quadro teórico: consequências; Res. CNE/CP 1/2026, art. 29", a);
       if (a.dispId && a.dispId !== "livre") {
@@ -224,6 +242,72 @@
         add("DOCENTE_PENA", "aviso", TX("docentePena", "No plano de ensino, a consequência deve estar dentro das regras de avaliação do curso."), "Competência do docente", a);
     }
 
+    /* ---------- ficha de validade (v19): competência, iniciativa, reserva legal, matérias da União ----------
+       Pedido pela advogada Clara: "uma lei tecnicamente bem redigida não é, necessariamente, uma lei constitucionalmente válida".
+       As regras de conteúdo valem para o texto próprio da pessoa ("Um dispositivo seu"); os modelos do app já passam pelo filtro de instância. */
+    const livre = m.artigos.find(a => a.dispId === "livre");
+    if (livre) {
+      const t = [livre.caput, ...livre.incisos, ...livre.paragrafos].join(" ");
+      const PESSOA = "(discentes?|docentes?|estudantes?|alunos?|pesquisador(es)?|professor(es|as?)?|servidor(es|as?)?|pessoas?|membros?|fam[ií]lias?|respons[aá]ve(l|is)|pais|orientador(es)?|bolsistas?|candidat[oa]s?)";
+      const protetiva = /(^|[,;:]\s*)((é|fica|ficam) (vedad|proibid)|N[aã]o se |Ningu[eé]m ser[aá])|\b(vedad[oa]s?|proibid[oa]s?) (decidir|aplicar|usar|utilizar|inserir|ceder|adotar|atribuir|coletar|tratar|compartilhar)|\bn[aã]o (inserir[aã]o|inserir|ser[aã]o (inserid|compartilhad|coletad|usad)|se exigir[aá])|\bsem (contrato|consentimento|autoriza[cç][aã]o)/i;
+      const remete = /(nos termos d|na forma d|conforme (o |a )?(regime|regimento|estatuto|lei|resolu)|previst[oa]s? n[oa] (regime|regimento|estatuto|lei)|regime disciplinar|regimento (geral|escolar|interno)|estatuto)/i;
+      const PENA = /\b(suspen[sd]|advert[eê]ncia|advertid|repreen[sd]|deslig|expuls|jubil|afastad|impedid[oa] de (cursar|se matricular|matricular|participar|frequentar)|cancela\w* (d[ao] |a )?matr[ií]cula|matr[ií]cula cancelada|transfer\w* compuls|transferid[oa] (de|para outra) (turma|escola|turno|unidade)|demiss|demitid|retid[oa]|bloquead[oa]|exclu[ií]d[oa] d[oa]|proibid[oa] de|multa\b|perd(a|er[aá]) (d[ao] |a |o )?(bolsa|vaga|v[ií]nculo|direito)|(bolsa|aux[ií]lio)[^.]{0,40}(cortad|cancelad)|corte d[ao] (bolsa|aux[ií]lio))/i;
+      const RESTRINGE = /(n[aã]o poder[aá]|ficar[aá] (impedid|privad|sem )|privad[oa] d|perder[aá]|vedad[oa] a[oa]? (discente|estudante|aluno)|bloque)/i;
+      if (PENA.test(t) && !remete.test(t) && !protetiva.test(t)) {
+        const naoPune = (inst.naoPode || []).some(x => /san[cç][aã]o|pena/i.test(x)) || inst.id === "docente";
+        if (naoPune) add("SANCAO_FORA_COMPETENCIA", "erro", "Esta instância não pode criar pena (suspensão, advertência, desligamento). Pena só existe se estiver prevista em lei, no estatuto ou no regimento, e é aplicada em processo com defesa. Remeta ao regime disciplinar em vez de criar a pena aqui.",
+          "CF, art. 5º, II, XXXIX e LV; Lei nº 9.784/1999, art. 2º; " + (inst.naoPode || []).filter(x => /san[cç][aã]o|pena/i.test(x)).join("; ") , livre);
+        else add("SANCAO_FORA_COMPETENCIA", "aviso", "A norma cria uma pena. Confira se ela está prevista no Estatuto ou no Regimento Geral; se não estiver, a pena nova depende de alterar esses atos. Remeta ao regime disciplinar e garanta defesa.",
+          "CF, art. 5º, II, XXXIX e LV; Lei nº 9.784/1999, art. 2º", livre);
+      }
+      else if (livre.tipo === "consequencia" && RESTRINGE.test(t) && !remete.test(t) && ((inst.naoPode || []).some(x => /san[cç][aã]o|pena/i.test(x)) || inst.id === "docente"))
+        add("SANCAO_FORA_COMPETENCIA", "aviso", "Esta consequência restringe um direito do estudante e não remete ao regime disciplinar. Se ela for além de uma medida acadêmica (refazer, nova entrega, reavaliação, nota), é pena, e esta instância não pode criá-la.",
+          "CF, art. 5º, II e LV; Lei nº 9.784/1999, art. 2º", livre);
+      if (((/\bdados\b/i.test(t) && /(biom[eé]tric|pessoa(l|is)|sens[ií]ve(l|is)|coletar|coleta|armazen|reten[cç]|compartilh|monitora)/i.test(t)) || /(biom[eé]tri|facia(l|is)|reconhecimento de (voz|rosto)|impress(ão|ões) digita|grava[cç](ão|ões)|imagens? d[oa]s? (alunos|estudantes|discentes|candidatos|crian)|conversas d[oa]s|hist[oó]rico de navega|localiza[cç][aã]o d[oa]s|geolocaliza|(gravar|gravar[aá]|grava) (a |as )?(voz|imagem|imagens|rosto)|monitorar (o|a|os|as) |fotograf|fotos? d[oa]s (alunos|estudantes|discentes|crian)|nome e (a |o )?(matr[ií]cula|CPF|endere)|\\bCPF\\b|hist[oó]rico escolar|armazenad[oa]s?)/i.test(t)) && !protetiva.test(t) && !/(13\.709|LGPD|Lei Geral de Prote[cç][aã]o de Dados)/i.test(t))
+        add("DADOS_PESSOAIS_LEI", "aviso", "O tratamento de dados pessoais é regulado por lei federal (LGPD), e legislar sobre o tema é competência da União. A norma local não cria regra própria de coleta ou guarda: remete à LGPD, indica a base legal e o encarregado, e só organiza o procedimento.",
+          "CF, art. 22, XXX; Lei nº 13.709/2018, arts. 7º, 11 e 14", livre);
+      if (/(pertenc|titular|propriedade intelectual|direitos? autora(l|is)|direitos (patrimoniais|morais)|cess[aã]o de direitos|cede\w* [^.]*direito|considera-se autor|ser[aá] (considerad|reconhecid)[oa] autor)/i.test(t) && !/(9\.610|Lei de Direitos Autorais)/i.test(t))
+        add("AUTORIA_LEI", "aviso", "Quem é dono de uma obra é matéria de direito civil, regulada pela Lei de Direitos Autorais. A norma pode exigir declaração e atribuir créditos, mas não decide a titularidade.",
+          "CF, art. 22, I; Lei nº 9.610/1998", livre);
+      if (/\b(cri(a|ar|ad[oa]s?)\b[^.]*\b(cargos?|fun[cç](ão|ões) gratificad|empregos? p[uú]blic)|cargos? remunerad|gratifica[cç]|remunera[cç][aã]o|jeton|pagar[aá]? (adicional|gratifica|jeton|honor)|fun[cç][aã]o gratificada|far[aá] jus a (gratifica|fun[cç]|adicional|remunera)|aumento de (sal[aá]rio|remunera)|receber[aã]o? (pagamento|adicional|di[aá]ria|honor[aá]rio))/i.test(t))
+        add("RESERVA_LEGAL", "erro", "Criar cargo, função gratificada ou remuneração depende de lei, cuja iniciativa é do chefe do Poder Executivo. A norma pode designar servidores que já existem, sem cargo novo.",
+          "CF, arts. 37, X, 48, X, e 61, § 1º, II, a (por simetria); art. 207 (a autonomia não cria cargos)", livre);
+      const singular = !inst.colegiado && inst.id !== "docente";
+      const geral = new RegExp("\\b(tod[oa]s? (os |as )?|qualquer |nenhum[a]? )" + PESSOA + "\\b|\\bningu[eé]m\\b", "i").test(t) || /\b(Todos|Todas) (os|as) [a-zà-ú]+s\b[^.]{0,60}\bdever[aã]o\b/i.test(t) || /^(Os|As) (discentes|docentes|estudantes|alunos|orientadores|pesquisadores|fam[ií]lias|respons[aá]veis|pais|servidores|professores)\b[^.]{0,60}\bdever[aã]o\b/i.test(t) ||
+        new RegExp("(vedad|proibid)[oa]s? (a|aos|[àa]s) (qualquer )?" + PESSOA + "\\b", "i").test(t);
+      if (singular && ["obrigacao", "proibicao"].includes(livre.tipo) && geral && !/(conforme|nos termos|na forma|previst[oa]|Resolu[cç][aã]o n|Regimento|Lei n)/i.test(t))
+        add("INOVACAO_SEM_BASE", "aviso", "Ato de autoridade singular (portaria, instrução normativa) executa e detalha; não cria dever novo para toda a comunidade. Indique a resolução do colegiado ou a lei que este artigo regulamenta, ou leve a regra ao colegiado.",
+          "CF, art. 5º, II (legalidade); " + (inst.naoPode || []).join("; "), livre);
+      if (livre.tipo === "competencia" || /^compete/i.test(livre.caput)) {
+        const RANK = (G.DADOS.hierarquiaOrgaos || [
+          { re: /\b(MEC|Minist[eé]rio|Conselho Nacional de Educa[cç][aã]o|CNE|Capes|CNPq|ANPD)\b/, n: 0 },
+          { re: /Conselho (Universit[aá]rio|Superior|de Ensino|Diretor)|CONSU|CONSEPE|CONSUNI/i, n: 1 },
+          { re: /(?<!Pr[oó]-)\bReitor(ia|a)?\b/i, n: 2 },
+          { re: /Pr[oó]-Reitor/i, n: 3 },
+          { re: /Colegiado d[oa]|Conselho Escolar|Dire[cç][aã]o da Escola/i, n: 4 }]);
+        const minha = { conselho: 1, reitoria: 2, proreitoria: 3, ppg: 4, curso: 4, extensao: 4, docente: 5, csistema: 1, secretaria: 2, escola: 3, direcao: 4 }[inst.id] || 4;
+        const mC = /^\s*(compete|cabe|caber[aá]|incumbe)\s+(a|ao|à|aos|às)\s+([^:,;.]{0,70})/i.exec(livre.caput);
+        const quem = mC ? mC[3] : livre.caput.slice(0, 60);
+        const alvo = RANK.find(r => r.re.test(quem));
+        if (alvo && alvo.n < minha)
+          add("COMPETENCIA_ALHEIA", "aviso", "Este artigo dá tarefa a um órgão superior ou de outra esfera. Uma instância só distribui competências dentro do seu âmbito; ao órgão superior, ela propõe.",
+            "Competência da instância (hierarquia do passo 1); Decreto nº 12.002/2024, art. 9º", livre);
+      }
+      if (inst.id === "csistema" && /municipal/i.test(est.orgao || "") && /(estadua|federa|rede privada de ensino superior)/i.test(t))
+        add("SISTEMA_ALHEIO", "aviso", "O conselho municipal normatiza o sistema municipal de ensino: escolas municipais e as privadas de educação infantil. Escolas estaduais respondem ao sistema estadual.",
+          "CF, arts. 24, IX, 30, I e II, e 211; Lei nº 9.394/1996 (LDB), arts. 10 e 11", livre);
+      // técnica da LC nº 95/1998, art. 11
+      if (/\b(artigo|dispositivo|par[aá]grafo|inciso|cap[ií]tulo)s? (anterior|seguinte|precedente)(es|s)?\b|\b(acima|abaixo)\b/i.test(t))
+        add("REMISSAO_VAGA", "aviso", "Remissão vaga (\"artigo anterior\", \"abaixo\"): indique o dispositivo pelo número, por exemplo \"no art. 3º\".", "LC nº 95/1998, art. 11, II, g", livre);
+      const todoTexto = m.artigos.map(a => [a.caput, ...a.incisos, ...a.paragrafos].join(" ")).join(" ") + " " + (est.normaSuperior || "");
+      const siglas = [...new Set((t.match(/\b[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{2,}\b/g) || []).filter(x => !/^[IVXLCDM]+$/.test(x) && !["CNE", "CP"].includes(x)))];
+      const EXTENSO = { IA: /intelig[eê]ncia artificial/i, MEC: /Minist[eé]rio da Educa[cç][aã]o/i, LGPD: /13\.709|Lei Geral de Prote[cç][aã]o de Dados/i, LDB: /9\.394|Diretrizes e Bases/i, ECA: /8\.069|Estatuto da Crian[cç]a/i };
+      const semExp = siglas.filter(x => !(EXTENSO[x] && EXTENSO[x].test(todoTexto)) && !new RegExp("\\(" + x + "\\)|" + x + "\\s*\\(\\s*[A-ZÀ-Ú]|" + x + "\\s*[—–-]\\s*[a-zà-ú]").test(todoTexto));
+      if (semExp.length)
+        add("SIGLA_SEM_EXPLICACAO", "aviso", "Sigla sem explicação (" + semExp.join(", ") + "): na primeira vez, escreva o nome por extenso e a sigla entre parênteses.", "LC nº 95/1998, art. 11, II, e", livre);
+      if (/\b\d+\s*%/.test(t) || /(^|[^\wº°/.§-])(?<!n[º°] ?)(?<!art\. ?)(?<!§ ?)\d+(?![\d/º°.-]|\s*de (janeiro|fevereiro|mar[cç]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro))/i.test(t.replace(/\barts?\.\s*\d+º?(\s*(,|a|e)\s*\d+º?)*/gi, "").replace(/\b(Lei|Decreto|Resolu[cç][aã]o|Portaria|Instru[cç][aã]o Normativa|Parecer)( CNE\/CP)? n[º°] ?[\d./-]+/gi, "").replace(/\b(19|20)\d\d\b/g, "")))
+        add("NUMERO_ALGARISMO", "dica", "Escreva números e percentuais por extenso (\"quinze dias\", \"dez por cento\"), salvo datas e números de normas.", "LC nº 95/1998, art. 11, II, f", livre);
+    }
     // remissões internas sem alvo: o texto manda a um capítulo de consequências que não existe
     const temConseq = escolhidos(est).some(e => e.disp.cap === "consequencias" && !e.vari.risco);
     for (const a of m.artigos) {
@@ -279,10 +363,19 @@
       add("SEM_FUNDAMENTO", "aviso", TX("semFundamento", "Indique, no preâmbulo, o artigo do Regimento ou do Estatuto que dá competência à instância."), "Decreto nº 12.002/2024, art. 4º, I, c, 2 (fundamento de validade)");
     if (est.esfera && est.esfera !== "federal")
       add("ESFERA", "dica", TX("esferaMsg", "O Decreto nº 12.002/2024 obriga só a administração federal. Para universidades estaduais ou privadas, siga as regras próprias e use o decreto como boa prática."), "Decreto nº 12.002/2024, art. 2º");
+    if (!m.guia && inst.id !== "docente" && !(Number(est.vigenciaDias) > 0) && (["conselho", "csistema", "secretaria"].includes(inst.id)))
+      add("VIGENCIA_IMEDIATA", "aviso", "Política que alcança toda a instituição ou toda a rede deve dar prazo para ser conhecida antes de valer. \"Entra em vigor na data de sua publicação\" fica para normas de pequena repercussão. Escolha 30, 60 ou 90 dias no passo 6.",
+        "LC nº 95/1998, art. 8º, caput e § 2º");
+    if (!m.guia && inst.id !== "docente" && !(est.revoga && est.revoga.trim()))
+      add("SEM_REVOGACAO", "dica", "Se a instância já tem norma sobre uso de IA, diga qual se revoga (passo 6) ou remeta a ela. Duas normas sobre o mesmo assunto, sem remissão, confundem quem cumpre.",
+        "LC nº 95/1998, arts. 7º, IV, e 9º");
+    if (!m.guia && inst.colegiado && !(est.iniciativa && est.iniciativa.trim()))
+      add("INICIATIVA", "dica", "Diga quem propõe esta norma ao colegiado (passo 1) e confira no regimento se essa pessoa ou órgão tem iniciativa sobre a matéria, qual o quórum e se há parecer prévio. Proposta de quem não tem iniciativa é vício de forma, mesmo que o colegiado aprove.",
+        "Regimento da instância; por analogia, CF, art. 61 (iniciativa) e art. 59 (processo)");
     if (escolhidos(est).length === 0 && !(est.livre && est.livre.texto))
       add("VAZIA", "erro", "A norma ainda não tem nenhum dispositivo de conteúdo.", "—");
     return { minuta: m, problemas: P };
   }
 
-  G.Motor = { publicosDe, publicosDaMinuta, normalizar, ordinal, romano, rotuloArt, rotuloPar, montar, revisar, textoMinuta, textoArtigo, blocos, instancia, dispositivo, aplicavel, escolhidos, preencher };
+  G.Motor = { grupoDe, publicosDe, publicosDaMinuta, normalizar, ordinal, romano, rotuloArt, rotuloPar, montar, revisar, textoMinuta, textoArtigo, blocos, instancia, dispositivo, aplicavel, escolhidos, preencher };
 })(typeof window !== "undefined" ? window : globalThis);

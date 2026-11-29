@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "Para citar o Minuta, Mary!, use estes metadados."
 title: "Minuta, Mary!: escola de legisladores para normas sobre uso de IA"
-version: "1.4"
-date-released: 2026-11-26
+version: "1.5"
+date-released: 2026-11-29
 authors:
   - family-names: Freitas
     given-names: Itamar
