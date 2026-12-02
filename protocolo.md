@@ -160,6 +160,16 @@ Meios de intervenção (Hood e Margetts): informação (nodalidade), autoridade,
 
 Regulação (Baldwin, Cave e Lodge): influência deliberada sobre condutas, incluindo instrumentos além do comando.
 
+Referências do quadro teórico (acrescentadas em 2/12/2026). O **estatuto** indica como cada obra entra no app; o **acesso** registra o que foi efetivamente lido. "Não declarado" quer dizer que o campo ainda deve ser preenchido pelo autor e não presume leitura. Localizadores marcados "a conferir" devem ser verificados na edição.
+
+| Referência | Uso no app | Estatuto | Acesso |
+| --- | --- | --- | --- |
+| VON WRIGHT, Georg Henrik. *Norm and Action: A Logical Enquiry*. London: Routledge & Kegan Paul, 1963. Cap. V, componentes das prescrições (localizador a conferir). | Seis componentes da ficha (caráter, conteúdo, condição, autoridade, destinatário, ocasião) | âncora | não declarado |
+| HOOD, Christopher C.; MARGETTS, Helen Z. *The Tools of Government in the Digital Age*. Basingstoke: Palgrave Macmillan, 2007. | Meios de intervenção (nodalidade, autoridade, tesouro, organização); funções detectora e efetora | âncora; adaptação para normas institucionais de IA | não declarado |
+| BALDWIN, Robert; CAVE, Martin; LODGE, Martin. *Understanding Regulation: Theory, Strategy, and Practice*. 2. ed. Oxford: Oxford University Press, 2012. | Conceito amplo de regulação | âncora | não declarado |
+| FREITAS, Itamar. Regulação e orientação do uso da inteligência artificial no trabalho historiográfico (2026). | Sete perguntas de análise; origem do quadro | autoral | integral |
+| Tabela doutrinária (deve conter / não deve conter) | Revisão automática da minuta | síntese autoral a partir das obras acima, da Resolução CNE/CP nº 1/2026 e da LC nº 95/1998 | não se aplica |
+
 No app, cada dispositivo passa por uma **ficha**, mostrada em linguagem simples: Tipo (caráter), O que fazer (conteúdo), Em que condição, Quem cumpre (destinatário), Quando (ocasião), Como age (meio), Se não cumprir (consequência).
 
 Tabela doutrinária usada pela revisão (o que cada tipo deve e não deve conter):
