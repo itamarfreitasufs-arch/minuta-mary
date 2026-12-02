@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## Não publicado — 2 de dezembro de 2026
+
+- `protocolo.md`, §3: referências completas do quadro teórico (von Wright, Hood e Margetts, Baldwin, Cave e Lodge), com estatuto e nível de acesso. O acesso às obras de terceiros fica a declarar pelo autor. Sem mudança no app, nas regras ou nas baterias.
+
 ## 1.6 — 29 de novembro de 2026 — experimental (versão publicada 20)
 
 Continuação do pedido da advogada **Clara**: o modo de alterar uma norma vigente, que a versão 1.5 deixou para depois.
