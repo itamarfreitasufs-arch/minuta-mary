@@ -53,3 +53,5 @@ if(fs.existsSync(p.join(app,"testes/bateria_alteracao.js"))){
   }
   console.log(`alteracao: ${ok}/${B.length}`); falhas.forEach(f=>console.log("   FALHA "+f));
 }
+if(fs.existsSync(p.join(app,"testes/bateria_turma.js")))
+  avaliar("turma",["dados/conteudo.js","dados/casos.js","motor.js","testes/bateria_turma.js"],null,null,"BATERIA_TURMA");

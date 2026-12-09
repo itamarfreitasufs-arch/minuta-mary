@@ -5,8 +5,18 @@
   if (!TRILHAS.superior) TRILHAS.superior = window.DADOS;
   const D = new Proxy({}, { get: (_, k) => window.DADOS[k] });
   const M = window.Motor, CASOS = window.CASOS || [];
-  const CHAVE_PREF = "minuta-mary-trilha";
-  let PREF; try { PREF = Object.assign({ nivel: "superior", alcance: "inst" }, JSON.parse(localStorage.getItem(CHAVE_PREF) || "{}")); } catch (e) { PREF = { nivel: "superior", alcance: "inst" }; }
+  /* v21: a trilha não vem pré-marcada (a turma do PRODEMA caiu em "instituição/colegiado de PPG" por clicar direto em Começar).
+     Chave nova para que a escolha antiga, salva por padrão, não volte marcada. Link direto: ?trilha=aula (ou superior-aula, basica-inst...). */
+  const CHAVE_PREF = "minuta-mary-trilha-v2";
+  let PREF; try { PREF = Object.assign({ nivel: null, alcance: null }, JSON.parse(localStorage.getItem(CHAVE_PREF) || "{}")); } catch (e) { PREF = { nivel: null, alcance: null }; }
+  const URL_TRILHA = (/[?&]trilha=([a-z-]+)/i.exec(location.search) || [])[1] || "";
+  let MODO_AULA = false; try { MODO_AULA = sessionStorage.getItem("mm-aula") === "1"; } catch (e) {}
+  if (URL_TRILHA) {
+    const tN = /basica/i.test(URL_TRILHA) ? "basica" : "superior", tA = /aula/i.test(URL_TRILHA) ? "aula" : /inst/i.test(URL_TRILHA) ? "inst" : null;
+    PREF.nivel = tN; if (tA) PREF.alcance = tA;
+    if (tA === "aula") { MODO_AULA = true; try { sessionStorage.setItem("mm-aula", "1"); } catch (e) {} }
+  }
+  const trilhaEscolhida = () => !!(PREF.nivel && PREF.alcance);
   const dadosDe = pr => (pr.nivel !== "basica" ? "superior" : pr.alcance === "aula" ? (TRILHAS.basica_aula ? "basica_aula" : "basica") : (TRILHAS.basica ? "basica" : "superior"));
   const emBreve = pr => pr.nivel === "basica" && pr.alcance === "aula" && !TRILHAS.basica_aula;
   let TRILHA = dadosDe(PREF);
@@ -23,6 +33,13 @@
   let E;
   const carregar = () => { try { E = Object.assign(novo(), JSON.parse(localStorage.getItem(chave()) || "{}")); } catch (e) { E = novo(); } };
   carregar();
+  /* v21: a norma guardada segue a trilha escolhida (quem chega por ?trilha=aula com uma resolução antiga passa ao plano de ensino). */
+  function alinharInstancia() {
+    if (TRILHA !== "superior" || !PREF.alcance) return;
+    if (PREF.alcance === "aula") E.instancia = "docente"; else if (E.instancia === "docente") E.instancia = "ppg";
+    D.dispositivos.forEach(d => { if (E.selecoes && E.selecoes[d.id] >= 0 && !M.aplicavel(d, E)) delete E.selecoes[d.id]; });
+  }
+  alinharInstancia();
   const salvar = () => { try { localStorage.setItem(chave(), JSON.stringify(E)); localStorage.setItem(CHAVE_PREF, JSON.stringify(PREF)); } catch (e) {} };
   function escolherTrilha(campo, valor) {
     const tela = E.tela; salvar();
@@ -150,13 +167,13 @@
             <div class="seg">${[["basica", "Educação básica"], ["superior", "Educação superior"]].map(([v, n]) => `<button data-nivel="${v}" class="${PREF.nivel === v ? "sel" : ""}" aria-pressed="${PREF.nivel === v}">${n}</button>`).join("")}</div></div>
           <div class="pergunta-trilha"><span class="pt-rot">A norma vale para quê?</span>
             <div class="seg">${[["inst", "Para a instituição"], ["aula", "Para a sala de aula"]].map(([v, n]) => `<button data-alcance="${v}" class="${PREF.alcance === v ? "sel" : ""}" aria-pressed="${PREF.alcance === v}">${n}</button>`).join("")}</div></div>
-          <p class="ex pt-ajuda">${emBreve(PREF) ? "<b>Em breve.</b> As regras do professor para a sua turma na educação básica ainda estão em teste. Por enquanto, escolha \"Para a instituição\": escola, rede ou secretaria." :
+          <p class="ex pt-ajuda">${!trilhaEscolhida() ? "<b>Escolha as duas opções acima para começar.</b> Regras de uma disciplina? Escolha \"Para a sala de aula\". Regras do programa, do curso ou da universidade? \"Para a instituição\"." : emBreve(PREF) ? "<b>Em breve.</b> As regras do professor para a sua turma na educação básica ainda estão em teste. Por enquanto, escolha \"Para a instituição\": escola, rede ou secretaria." :
             ({ "basica-inst": "Escola, rede de ensino, secretaria ou conselho de educação.", "superior-inst": "Universidade, pró-reitoria, programa de pós-graduação, curso ou extensão.", "superior-aula": "O professor e as regras da sua disciplina, no plano de ensino.", "basica-aula": "O professor e as regras da sua turma, no plano de ensino." })[PREF.nivel + "-" + PREF.alcance]}</p>
         </div>
-        <button class="prim cta" data-ir="quem" ${emBreve(PREF) ? "disabled" : ""}>${temDados() ? (E.demoAviso ? "Continuar o exemplo" : "Continuar a minha norma") : "Começar"} ${ICO.seta}</button>
+        <button class="prim cta" data-ir="quem" ${emBreve(PREF) || !trilhaEscolhida() ? "disabled" : ""}>${temDados() ? (E.demoAviso ? "Continuar o exemplo" : "Continuar a minha norma") : "Começar"} ${ICO.seta}</button>
         ${temDados() && !emBreve(PREF) ? `<div class="recomecar"><button class="sec" id="comecarZero">${E.demoAviso ? "Começar a minha do zero" : "Começar uma nova (apaga a atual)"}</button></div>` : ""}
         <div class="atalhos">
-          ${emBreve(PREF) ? "" : `<button class="atalho" id="demo">${ICO.olho}<span>Ver uma demonstração</span></button>`}
+          ${emBreve(PREF) || !trilhaEscolhida() ? "" : `<button class="atalho" id="demo">${ICO.olho}<span>Ver uma demonstração</span></button>`}
           ${PREF.alcance === "inst" && !emBreve(PREF) ? `<button class="atalho" data-ir="alterar">${ICO.lapis}<span>Alterar uma norma que já existe</span></button>` : ""}
           <button class="atalho" data-ir="casos">${ICO.livro}<span>Aprender com ${CASOS.length} casos reais${TRILHA === "superior" ? "" : " do ensino superior"}</span></button>
         </div>
@@ -168,7 +185,11 @@
 
   T.quem = () => {
     const inst = M.instancia(E.instancia);
+    const docente = inst.id === "docente";
     return `<h2>1. Quem legisla</h2>
+    <div class="cartao" style="border-color:var(--acento)"><b>Você está em: ${PREF.nivel === "basica" ? "Educação básica" : "Educação superior"} · ${PREF.alcance === "aula" ? "Para a sala de aula" : "Para a instituição"}.</b>
+      ${PREF.alcance === "aula" ? "A norma vale só para a sua disciplina ou turma, no plano de ensino." : "A norma vale para um órgão: universidade, pró-reitoria, programa, curso ou extensão (ou escola e rede, na básica)."}
+      <button class="sec" data-ir="inicio">Trocar</button></div>
     <div class="licao">${TX("quemLicao", "<b>Competência.</b> Cada instância só pode mandar no que é seu, e cada ato obedece aos de cima: Constituição (art. 207, autonomia), leis (LDB, LGPD), Resolução CNE/CP nº 1/2026, Estatuto e Regimento, resoluções dos conselhos, portarias e instruções normativas, normas dos colegiados e, por fim, o plano de ensino.")}</div>
     <p><b>Marque quem vai aprovar a norma.</b> <span class="ex">O resto do app se ajusta a essa escolha.</span></p>
     <div class="cartao">${instanciasVisiveis().map(i => `
@@ -181,13 +202,13 @@
       ${inst.nota ? `<div class="regra">${esc(inst.nota)}</div>` : ""}
     </div>
     <div class="linha">
-      <div><label class="campo">Nome do órgão</label><input type="text" data-c="orgao" value="${esc(E.orgao)}" placeholder="Ex.: ${esc(inst.nomeOrgaoEx)}"></div>
+      <div><label class="campo">${docente && TRILHA === "superior" ? "Nome da disciplina" : docente ? "Turma e componente" : "Nome do órgão"}</label><input type="text" data-c="orgao" value="${esc(E.orgao)}" placeholder="Ex.: ${esc(inst.nomeOrgaoEx)}">${docente && TRILHA === "superior" ? `<div class="ex">Só a disciplina (ex.: "Disciplina Educação Ambiental"). O plano de ensino não vale para o programa nem para o curso.</div>` : ""}</div>
       <div><label class="campo">${esc(TX("rotInstituicao", "Instituição"))}</label><input type="text" data-c="instituicao" value="${esc(E.instituicao)}" placeholder="Ex.: ${esc(TX("exInstituicao", "Universidade Federal de Exemplo"))}"></div>
     </div>
     <div class="linha">
       <div><label class="campo">A instituição é</label><select data-c="esfera">
         ${[["federal", "pública federal"], ["estadual", "pública estadual ou municipal"], ["privada", "privada"]].map(([v, n]) => `<option value="${v}" ${E.esfera === v ? "selected" : ""}>${n}</option>`).join("")}</select></div>
-      <div><label class="campo">Quem acompanha a norma</label><input type="text" data-c="chefia" value="${esc(E.chefia)}" placeholder="Ex.: ${esc(inst.chefia)}"><div class="ex">Quem vai divulgar e acompanhar a norma. Escreva com o artigo: "${esc(TX("exChefia", "a Coordenação do Programa"))}".</div></div>
+      <div><label class="campo">Quem acompanha a norma</label><input type="text" data-c="chefia" value="${esc(E.chefia)}" placeholder="Ex.: ${esc(inst.chefia)}"><div class="ex">Quem vai divulgar e acompanhar a norma. Escreva com o artigo: "${esc(TX("exChefia", inst.chefia))}".${docente ? " No plano de ensino, é você, o docente: a coordenação não está sob o plano." : ""}</div></div>
     </div>
     ${inst.id !== "docente" ? `<label class="campo">Fundamento da competência</label><input type="text" data-c="fundamento" value="${esc(E.fundamento)}" placeholder="Ex.: ${esc(TX("exFundamento", "o art. 12, inciso II, do Regimento Interno do Programa"))}"><div class="ex">Qual artigo da lei ou do regimento dá à sua instância o poder de fazer esta norma. Se não souber, deixe em branco: a minuta marca o lugar.</div>
     ${inst.colegiado ? `<label class="campo">Quem propõe esta norma ao colegiado (iniciativa)</label><input type="text" data-c="iniciativa" value="${esc(E.iniciativa || "")}" placeholder="Ex.: ${esc(TX("exIniciativa", "a Coordenação do Programa, nos termos do art. 8º do Regimento Interno"))}"><div class="ex">Uma norma bem escrita pode ser inválida se foi proposta por quem não tem iniciativa sobre o assunto. Confira no regimento quem pode propor, o quórum de aprovação e se há parecer prévio.</div>` : ""}
@@ -254,11 +275,14 @@
   }
 
   T.disp = () => {
-    const ap = D.dispositivos.filter(d => M.aplicavel(d, E));
+    const guia = E.modo === "orientar";
+    const ap = D.dispositivos.filter(d => M.aplicavel(d, E) && !(guia && d.cap === "consequencias"));
+    const probs = M.revisar(E).problemas.filter(p => p.dispId && p.nivel !== "dica");
     return `<h2>5. Dispositivos</h2>
     <div class="licao"><b>Toda regra tem seis partes:</b> o tipo (obriga, proíbe, permite, recomenda), o que se deve fazer, em que condição, quem manda, quem cumpre e quando. Sem as três primeiras, não há regra. Cada opção abaixo mostra essas partes numa ficha.</div>
-    <p><b>Em cada tema, marque uma opção.</b> <span class="ex">Não sabe por onde começar? Use o botão abaixo e depois ajuste. As opções marcadas "com defeito" existem para você aprender: escolha uma e veja o que a revisão diz.</span></p>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><button class="sec" id="recomendadas" title="Só nos temas ainda não decididos; o que você já escolheu fica como está">Marcar as opções recomendadas nos temas que faltam</button><button class="sec" data-ir="final">Pular para o passo 6</button>
+    <p><b>Em cada tema, marque uma opção.</b> <span class="ex">${MODO_AULA ? "Decida tema por tema: a sua escolha é a sua posição na plenária." : "Não sabe por onde começar? Use o botão abaixo e depois ajuste."} As opções marcadas "com defeito" existem para você aprender: escolha uma e veja o problema logo abaixo dela. Com problema pendente, o arquivo não é gerado.</span></p>
+    ${guia ? `<div class="cartao" style="border-color:var(--acento)">Você escolheu <b>Orientar</b> (passo 3). Guia não prevê descumprimento, apuração nem pena, por isso os temas de consequências não aparecem aqui. Para prever consequências, volte ao passo 3 e escolha "Regular".</div>` : ""}
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px">${MODO_AULA ? "" : `<button class="sec" id="recomendadas" title="Só nos temas ainda não decididos; o que você já escolheu fica como está">Marcar as opções recomendadas nos temas que faltam</button>`}<button class="sec" data-ir="final">Pular para o passo 6</button>
     <span class="ex">${ap.filter(d => E.selecoes[d.id] !== undefined).length} de ${ap.length} temas decididos.</span></div>
     ${D.capitulos.map(cap => {
       const ds = ap.filter(d => d.cap === cap.id); if (!ds.length) return "";
@@ -268,6 +292,7 @@
           <div>${d.variantes.map((x, i) => `<label class="opcao ${v === i ? "sel" : ""}"><input type="radio" name="d_${d.id}" data-disp="${d.id}" value="${i}" ${v === i ? "checked" : ""}> <span>${esc(x.rotulo)} ${tipoBadge(x.tipo)}${x.risco ? ' <span class="ex" style="color:var(--laranja)">· com defeito, para aprender</span>' : ""}</span></label>`).join("")}
           <label class="opcao ${v === -1 ? "sel" : ""}"><input type="radio" name="d_${d.id}" data-disp="${d.id}" value="-1" ${v === -1 ? "checked" : ""}> <span class="ex">Não incluir</span></label></div>
           ${vari ? `<div class="texto-modelo">${esc(M.preencher(vari.caput, E))}${(vari.incisos || []).map((t, i) => "\n" + M.romano(i + 1) + " – " + esc(M.preencher(t, E))).join("")}${(vari.paragrafos || []).map((t, i, a) => "\n" + M.rotuloPar(i + 1, a.length) + " " + esc(M.preencher(t, E))).join("")}</div>
+            ${probs.filter(p => p.dispId === d.id).map(p => `<div class="problema p-${p.nivel}"><b>${p.nivel === "erro" ? "Problema" : "Aviso"}:</b> ${esc(p.msg)}<small>${esc(p.fonte)}</small></div>`).join("")}
             <details class="mais"><summary>Ver a ficha desta regra${(d.casos || []).length ? " e exemplos reais" : ""}</summary>
             ${fichaHtml(Object.fromEntries(Object.entries(vari.ficha).map(([k, x]) => [k, M.preencher(String(x), E)])), vari.tipo)}
             ${casosMini(d.casos || [])}</details>` : ((d.casos || []).length ? `<details class="mais"><summary>Ver exemplos reais deste tema</summary>${casosMini(d.casos || [])}</details>` : "")}</div>`;
@@ -303,6 +328,8 @@
       (v.paragrafos || []).map((t, k, a) => "\n" + M.rotuloPar(k + 1, a.length) + " " + M.preencher(t, E)).join("");
   }
   function conserto(p) {
+    if (p.codigo === "GUIA_COM_PENA") return { opcoes: [{ rotulo: "Consertar: tirar o meu texto", depois: "(O seu dispositivo sai do guia.)", acao: () => { E.livre = { texto: "" }; } },
+      { rotulo: "Consertar: transformar em norma (Regular)", depois: "(O texto passa a obrigar e proibir, e pode prever consequências.)", acao: () => { E.modo = "regular"; } }], passo: "disp", alvo: "livre" };
     // devolve { opcoes: [{rotulo, depois, acao}], nota, passo, alvo }
     const d = p.dispId && p.dispId !== "livre" ? M.dispositivo(p.dispId) : null;
     const atual = d ? d.variantes[E.selecoes[d.id]] : null;
@@ -348,6 +375,13 @@
       VIGENCIA_IMEDIATA: { opcoes: [{ rotulo: "Consertar: entrar em vigor 30 dias após a publicação", depois: "Esta norma entra em vigor após decorridos 30 dias de sua publicação.", acao: () => { E.vigenciaDias = 30; } }], passo: "final" },
       SEM_REVOGACAO: { opcoes: [], nota: "Se existe norma anterior sobre o mesmo assunto, escreva qual no passo 6, campo \"Norma anterior que esta revoga\". Se não existe, ignore esta dica.", passo: "final" },
       INICIATIVA: { opcoes: [], nota: "No passo 1, campo \"Quem propõe esta norma\", diga quem apresentou a proposta e confira no regimento se ele pode propor sobre o assunto.", passo: "quem" },
+      ESCOPO_DISCIPLINA: { opcoes: [], nota: "Escreva no passo 1 o nome da disciplina (ex.: \"Disciplina Educação Ambiental\"). Se a regra é para o programa inteiro, volte ao início e escolha \"Para a instituição\" e o colegiado do programa.", passo: "quem" },
+      APURACAO_FORA_DOCENTE: { opcoes: [{ rotulo: "Consertar: o docente examina", depois: "Quem acompanha a norma: o docente responsável", acao: () => { E.chefia = "o docente responsável"; } }], nota: "O docente pode encaminhar o caso à coordenação, mas quem examina no plano de ensino é ele.", passo: "quem" },
+      GRUPO_SEM_COMPETENCIA: { opcoes: [{ rotulo: "Consertar: transformar em guia", depois: "(O texto passa a orientar e recomendar, sem obrigar nem punir.)", acao: () => { E.modo = "orientar"; } }], nota: "Ou proponha a norma ao colegiado do programa: no passo 1, troque o nome do órgão pelo colegiado.", passo: "modo" },
+      GUIA_COM_PENA: { opcoes: [{ rotulo: "Consertar: tirar o meu texto", depois: "(O seu dispositivo sai do guia.)", acao: () => { E.livre = { texto: "" }; } }, { rotulo: "Consertar: transformar em norma (Regular)", depois: "(O texto passa a obrigar e proibir, e pode prever consequências.)", acao: () => { E.modo = "regular"; } }], passo: "disp", alvo: "livre" },
+      DECLARACAO_SEM_OBRIGACAO: { opcoes: [{ rotulo: "Consertar: obrigar a declarar", depois: textoVariante(M.dispositivo("declaracao"), 0), acao: () => { E.selecoes.declaracao = 0; } }], passo: "disp", alvo: "declaracao" },
+      CONFLITO_PROIBICAO_TOTAL: { opcoes: [{ rotulo: "Consertar: proibir só na análise e nas conclusões", depois: textoVariante(M.dispositivo("usos_reservados"), 0), acao: () => { E.selecoes.usos_reservados = 0; } }], passo: "disp", alvo: "usos_reservados" },
+      DIAGNOSTICO_VAZIO: { opcoes: [], nota: "No passo 2, escreva em poucas linhas o problema que a norma resolve.", passo: "diag" },
       ESFERA: { opcoes: [], nota: TX("esferaConserto", "Nada a consertar. Só confira as regras de redação do seu estado ou do estatuto da instituição."), passo: null }
     };
     const LIVRE_V = { SANCAO_FORA_COMPETENCIA: "Troque a pena por remissão: \"O descumprimento será comunicado à coordenação, para apuração nos termos do regime disciplinar do Regimento Geral.\"",
@@ -397,6 +431,7 @@
   T.minuta = () => {
     const { minuta: m, problemas } = M.revisar(E);
     const marcados = new Set(problemas.filter(p => p.nivel === "erro" && p.art).map(p => p.art));
+    const nErros = problemas.filter(p => p.nivel === "erro").length;
     const bl = M.blocos(m);
     const corpo = `<div class="minuta" id="doc">
       <p class="epi">${esc(m.epigrafe)}</p>
@@ -412,14 +447,14 @@
     </div>`;
     return `<h2>8. A minuta</h2>
     <div class="nao-imprime" style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
-      <button class="prim" id="baixar" title="Arquivo .docx: abre no Word e no Google Docs">Baixar o arquivo (.docx)</button>
-      <button class="sec" id="copiar">Copiar o texto</button>
+      <button class="prim" id="baixar" title="${nErros ? "Conserte os problemas no passo 7 para gerar o arquivo" : "Arquivo .docx: abre no Word e no Google Docs"}" ${nErros ? "disabled" : ""}>Baixar o arquivo (.docx)</button>
+      <button class="sec" id="copiar" ${nErros ? "disabled" : ""}>Copiar o texto</button>
       <button class="sec" onclick="window.print()">Imprimir ou salvar em PDF</button>
       <label class="opcao"><input type="checkbox" id="verTipos" ${E.verTipos ? "checked" : ""}> mostrar tipo e origem de cada artigo</label>
     </div>
     <p class="ex nao-imprime dica-pdf">No celular: Compartilhar ou Imprimir → Salvar como PDF.</p>
     ${!problemas.filter(p => p.nivel === "erro").length && problemas.filter(p => p.nivel === "aviso").length ? `<div class="problema p-aviso nao-imprime">${problemas.filter(p => p.nivel === "aviso").length} aviso(s) pendente(s): ${esc(problemas.filter(p => p.nivel === "aviso").map(p => (p.msg.length > 80 ? p.msg.slice(0, 80) + "…" : p.msg)).join(" · "))}. <button class="sec" data-ir="rev">Ver no passo 7</button></div>` : ""}
-    ${problemas.filter(p => p.nivel === "erro").length ? `<div class="problema p-erro nao-imprime">A revisão ainda aponta ${problemas.filter(p => p.nivel === "erro").length} problema(s)${marcados.size ? ", com " + marcados.size + " artigo(s) marcado(s) em vermelho abaixo" : ""}. <button class="sec" data-ir="rev">Ver e consertar no passo 7</button></div>` : ""}
+    ${problemas.filter(p => p.nivel === "erro").length ? `<div class="problema p-erro"><b>Minuta com ${nErros} problema(s) pendente(s): o arquivo e a cópia só são liberados depois do conserto.</b> ${esc(problemas.filter(p => p.nivel === "erro").map(p => (p.art ? p.art.replace(/\.$/, "") + ": " : "") + (p.msg.length > 90 ? p.msg.slice(0, 90) + "…" : p.msg)).join(" · "))}${marcados.size ? " (" + marcados.size + " artigo(s) marcado(s) em vermelho abaixo)" : ""}. <button class="sec nao-imprime" data-ir="rev">Ver e consertar no passo 7</button></div>` : ""}
     ${quadroPublicos(m)}
     ${corpo}
     <div class="licao nao-imprime"><b>E agora?</b> 0) Clique em "Baixar o arquivo (.docx)": ele abre no Word e no Google Docs e leva tudo ("Copiar" leva só o texto da minuta). 1) No arquivo, preencha o número e a data na primeira linha e troque qualquer dado de exemplo. 2) Leve o arquivo à reunião da sua instância: ele traz a minuta, a ficha de tipificação, a conformidade com a Resolução e a nota justificativa. 3) Para mudar algo, volte a qualquer passo pela barra lá em cima; o que você preencheu fica guardado neste computador.</div>
@@ -599,6 +634,7 @@
 
   /* ---------- exportação para Word ---------- */
   function exportar() {
+    if (M.revisar(E).problemas.some(p => p.nivel === "erro")) { render(); return; }
     conta("word");
     const bytes = window.Docx.gerar(blocosDoc());
     const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
@@ -747,10 +783,10 @@
       return; }
     if (t.id === "demo") { const temDados = E.orgao || E.instituicao || Object.keys(E.selecoes || {}).length;
       if (!temDados || confirm("O exemplo substitui o que você já preencheu. Continuar?")) demo(); }
-    if (t.id === "recomendadas") { D.dispositivos.filter(d => M.aplicavel(d, E)).forEach(d => { if (E.selecoes[d.id] === undefined) { const i = d.variantes.findIndex(v => !v.risco); if (i >= 0) E.selecoes[d.id] = i; } }); salvar(); render(); return; }
+    if (t.id === "recomendadas") { D.dispositivos.filter(d => M.aplicavel(d, E) && !(E.modo === "orientar" && d.cap === "consequencias")).forEach(d => { if (E.selecoes[d.id] === undefined) { const i = d.variantes.findIndex(v => !v.risco); if (i >= 0) E.selecoes[d.id] = i; } }); salvar(); render(); return; }
     if (t.id === "zerar") { ev.preventDefault(); if (confirm("Apagar tudo o que foi preenchido?")) { E = novo(); salvar(); render(); } }
     if (t.id === "baixar") { exportar(); t.textContent = "Baixado: minuta-mary.docx (veja os downloads do navegador)"; }
-    if (t.id === "copiar") { const { minuta } = M.revisar(E); const txt = M.textoMinuta(minuta, E);
+    if (t.id === "copiar") { const { minuta, problemas } = M.revisar(E); if (problemas.some(p => p.nivel === "erro")) return; const txt = M.textoMinuta(minuta, E);
       const falhou = () => { t.textContent = "Não consegui copiar: selecione o texto da minuta e use Ctrl+C"; };
       if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => { t.textContent = "Copiado (só o texto da minuta)"; }, falhou); else falhou(); }
   });

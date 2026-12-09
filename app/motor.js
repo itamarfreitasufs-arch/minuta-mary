@@ -49,6 +49,18 @@
     return (disp.instancias === "todas" || disp.instancias.includes(est.instancia)) && (!disp.etapas || !est.etapa || disp.etapas.includes(est.etapa));
   }
 
+  /* v21: num guia, "É vedado X" vira "Recomenda-se não X"; "É vedado ao autor usar" vira "Recomenda-se ao autor não usar".
+     Devolve null quando a frase não tem esse formato (o guia usa então "Orienta-se que:"). */
+  function recomendacaoDeProibicao(c) {
+    let m = /^É vedad[oa] o uso de (.+)$/.exec(c);
+    if (m) return "Recomenda-se não usar " + m[1];
+    m = /^É vedad[oa] ((?:ao|aos|à|às) .+?) ([a-zà-ú]+[aei]r)\b(.*)$/.exec(c);
+    if (m) return "Recomenda-se " + m[1] + " não " + m[2] + m[3];
+    m = /^É vedad[oa] ([a-zà-ú]+[aeio]r)\b(.*)$/.exec(c);
+    if (m) return "Recomenda-se não " + m[1] + m[2];
+    return null;
+  }
+
   /* ---------- seleção -> lista de dispositivos escolhidos ---------- */
   function escolhidos(est) {
     const out = [];
@@ -76,18 +88,28 @@
       ficha: { conteudo: "definir objeto e âmbito", destinatario: "toda a unidade", ocasiao: "—", condicao: "—", meio: "—" } });
 
     for (const cap of D.capitulos) {
-      for (const e of escolhidos(est).filter(x => x.disp.cap === cap.id)) {
+      // v21: guia não prevê descumprimento nem apuração (a turma do PRODEMA, 09/12/2026, recebeu "Orienta-se que: o descumprimento...")
+      for (const e of (guia && cap.id === "consequencias" ? [] : escolhidos(est).filter(x => x.disp.cap === cap.id))) {
         let tipo = e.vari.tipo;
         let caput = preencher(e.vari.caput, est);
+        let paragrafos = (e.vari.paragrafos || []).map(t => preencher(t, est));
+        let incisos = (e.vari.incisos || []).map(t => preencher(t, est));
+        let convertido = false;
         if (guia && tipo !== "recomendacao" && !e.vari.risco) {
-          // em guia, prescrições viram orientação explícita
-          caput = "Orienta-se que: " + caput.charAt(0).toLowerCase() + caput.slice(1);
-          tipo = "recomendacao";
+          // em guia, prescrições viram orientação explícita; proibição vira "Recomenda-se não..." (não "Orienta-se que: é vedado")
+          const rec = tipo === "proibicao" ? recomendacaoDeProibicao(caput) : null;
+          caput = rec || ("Orienta-se que: " + caput.charAt(0).toLowerCase() + caput.slice(1));
+          tipo = "recomendacao"; convertido = true;
+        }
+        if (guia) {
+          paragrafos = paragrafos.filter(t => !/(provid[eê]ncias previstas|cap[ií]tulo das consequ[eê]ncias|em caso de apura[cç][aã]o|O descumprimento|in[ií]cio de sua vig[eê]ncia)/i.test(t));
+          const g = t => t.replace(/\bdesta norma\b/g, "deste Guia").replace(/\bnesta norma\b/g, "neste Guia").replace(/\bEsta norma\b/g, "Este Guia").replace(/\besta norma\b/g, "este Guia");
+          caput = g(caput); paragrafos = paragrafos.map(g); incisos = incisos.map(g);
         }
         artigos.push({ cap: cap.id, tipo, caput,
-          incisos: (e.vari.incisos || []).map(t => preencher(t, est)),
-          paragrafos: (e.vari.paragrafos || []).map(t => preencher(t, est)),
-          origem: e.disp.base, casos: e.disp.casos, risco: e.vari.risco || null, dispId: e.disp.id,
+          incisos,
+          paragrafos,
+          origem: e.disp.base, casos: e.disp.casos, risco: e.vari.risco || null, dispId: e.disp.id, convertido,
           ficha: Object.fromEntries(Object.entries(e.vari.ficha).map(([k, v]) => [k, preencher(String(v), est)])) });
       }
       // texto livre do usuário entra no fim do seu próprio capítulo
@@ -203,9 +225,10 @@
   const VAGAS = [/sempre que poss[ií]vel/i, /\binadequad[oa]\b/i, /\bindevid[oa]\b/i, /\badequad[oa]\b(?! (às|aos|a|ao) )/i, /quando cab[ií]vel/i];
   const GRUPOS = {
     validade: ["SANCAO_FORA_COMPETENCIA", "SANCAO_SEM_COMPETENCIA", "DADOS_PESSOAIS_LEI", "AUTORIA_LEI", "RESERVA_LEGAL", "INOVACAO_SEM_BASE",
-      "COMPETENCIA_ALHEIA", "COMPETENCIA", "SISTEMA_ALHEIO", "INICIATIVA", "SEM_FUNDAMENTO", "DOCENTE_PENA", "ESFERA", "GUIA_NAO_OBRIGA"],
+      "COMPETENCIA_ALHEIA", "COMPETENCIA", "SISTEMA_ALHEIO", "INICIATIVA", "SEM_FUNDAMENTO", "DOCENTE_PENA", "ESFERA", "GUIA_NAO_OBRIGA",
+      "ESCOPO_DISCIPLINA", "APURACAO_FORA_DOCENTE", "GRUPO_SEM_COMPETENCIA", "GUIA_COM_PENA"],
     tecnica: ["REMISSAO_VAGA", "SIGLA_SEM_EXPLICACAO", "NUMERO_ALGARISMO", "VIGENCIA_IMEDIATA", "SEM_REVOGACAO", "REVOGACAO_GENERICA",
-      "TERMO_VAGO", "DUPLICIDADE", "REMISSAO_SEM_ALVO", "CONFLITO_REDACAO", "SEM_REVISAO"]
+      "TERMO_VAGO", "DUPLICIDADE", "REMISSAO_SEM_ALVO", "CONFLITO_REDACAO", "SEM_REVISAO", "DECLARACAO_SEM_OBRIGACAO", "CONFLITO_PROIBICAO_TOTAL"]
   };
   function grupoDe(c) { return GRUPOS.validade.includes(c) ? "validade" : GRUPOS.tecnica.includes(c) ? "tecnica" : "conteudo"; }
   function revisar(est) {
@@ -232,7 +255,7 @@
         const dest = (a.ficha.destinatario || "").toLowerCase();
         if (!dest || dest === "—" || /não identificado/.test(dest)) add("SEM_DESTINATARIO", "erro", "Obrigação sem destinatário: diga quem deve cumprir.", "von Wright: destinatário é componente da prescrição", a);
       }
-      if (a.tipo === "recomendacao" && /(sob pena|reprova|nota zero|san[cç][aã]o|puni)/i.test(txt))
+      if (a.tipo === "recomendacao" && !a.convertido && /(sob pena|reprova|nota zero|san[cç][aã]o|puni)/i.test(txt))
         add("RECOMENDACAO_COM_PENA", "erro", "Recomendação com pena é obrigação disfarçada. Escolha: obrigar (e dizer a consequência) ou recomendar (sem pena).", "Quadro teórico: caráter da disposição", a);
       if (a.tipo === "proibicao" && !(a.risco && G.DADOS.riscos && G.DADOS.riscos[a.risco]) && /vedado o uso de (ferramentas de )?(intelig[eê]ncia artificial|ia)\b(?! para)/i.test(a.caput) && !/para|na produção|nas seguintes/i.test(a.caput.split(/intelig[eê]ncia artificial|\bIA\b/i)[1] || ""))
         add("PROIBICAO_GENERICA", "aviso", "Proibição genérica: diga em que tarefa o uso é vedado. A própria Resolução permite usos de apoio (arts. 25 e 38).", "Quadro teórico: conteúdo da proibição", a);
@@ -344,6 +367,41 @@
       { const [orig, rep] = arts[i].dispId === "livre" ? [arts[j], arts[i]] : [arts[i], arts[j]];
         add("DUPLICIDADE", "aviso", "O " + rep.rotulo + " repete o que já diz o " + orig.rotulo + ", com outra redação. Duas regras para a mesma coisa abrem espaço para leituras diferentes: fique com uma.", "Decreto nº 12.002/2024, art. 11, II, c (mesmas palavras para a mesma ideia)", rep); }
     }
+    // ---------- v21: brechas que a turma do PRODEMA (09/12/2026) atravessou ----------
+    const selDe = id => (est.selecoes || {})[id];
+    const temSel = id => selDe(id) !== undefined && selDe(id) !== null && selDe(id) >= 0;
+    // plano de ensino vale para uma disciplina, não para o programa, o curso ou um grupo
+    const org = (est.orgao || "").trim();
+    if (inst.id === "docente" && !G.DADOS.etapas && org && !/\bdisciplina\b/i.test(org) &&
+        /(programa|p[oó]s-gradua|\bPPGs?\b|\bPPG[A-Z]+|\bPRODEMA\b|doutorado|mestrado|colegiado|grupo de pesquisa|\bGP[A-Z]{2,}\b|\bcurso de\b|departamento|n[uú]cleo)/i.test(org))
+      add("ESCOPO_DISCIPLINA", "erro", "O plano de ensino vale só para a sua disciplina, e o nome informado (\"" + org + "\") é de um programa, curso ou grupo. Escreva o nome da disciplina. Se a regra é para o programa inteiro, ela é uma resolução do colegiado: volte ao início e escolha \"Para a instituição\".",
+        "Competência do docente (plano de ensino); Regimento do programa");
+    // no plano de ensino, quem examina o descumprimento é o docente; a coordenação recebe o encaminhamento
+    if (inst.id === "docente" && !m.guia && /(coordena|colegiado|comiss|dire[cç][aã]o|secretaria|pr[oó]-reitoria|reitoria)/i.test(chefiaDe(est)) &&
+        m.artigos.some(a => a.cap === "consequencias" || /\{CHEFIA\}/.test(((dispositivo(a.dispId) || {}).variantes || []).map(v => v.caput + (v.paragrafos || []).join(" ")).join(" "))))
+      add("APURACAO_FORA_DOCENTE", "aviso", "No plano de ensino, quem examina o descumprimento é o docente da disciplina. \"" + chefiaDe(est) + "\" não está sob o plano de ensino: o docente pode encaminhar o caso a ela, mas não lhe dar tarefa.",
+        "Competência do docente; Decreto nº 12.002/2024, art. 9º");
+    // grupo de pesquisa não é instância normativa
+    if (!m.guia && /(grupo de pesquisa|\bGP[A-Z]{2,}\b|laborat[oó]rio|n[uú]cleo de (estudos|pesquisa))/i.test(org))
+      add("GRUPO_SEM_COMPETENCIA", "aviso", "Grupo de pesquisa ou laboratório não tem competência para baixar norma que obrigue os seus membros. Ele pode escrever um guia (passo 3, \"Orientar\") ou propor a regra ao colegiado do programa.",
+        "Competência da instância; Regimento do programa");
+    // guia não prevê pena nem apuração
+    if (m.guia && livre && (livre.tipo === "consequencia" || /(sob pena|san[cç][aã]o|puni|reprova|nota zero|disciplinar|apura[cç][aã]o|advert[eê]ncia|suspens|deslig)/i.test([livre.caput, ...livre.incisos, ...livre.paragrafos].join(" "))))
+      add("GUIA_COM_PENA", "erro", "Guia orienta e não pune: ele não pode prever apuração, pena nem encaminhamento disciplinar. Tire a consequência do seu texto ou volte ao passo 3 e escolha \"Regular\".",
+        "Guia não é ato normativo; quadro teórico: recomendação sem sanção", livre);
+    // permissão ou dever que remete a uma declaração que a norma não exige
+    if (!m.guia && !(temSel("declaracao") && dispositivo("declaracao") && dispositivo("declaracao").variantes[selDe("declaracao")].tipo === "obrigacao" && !dispositivo("declaracao").variantes[selDe("declaracao")].risco)) {
+      const remeteDecl = arts.find(a => a.dispId !== "declaracao" && /(declarad[oa] nos termos d|declara[cç][aã]o prevista n)(esta|este) (norma|plano|resolu|portaria|instru)/i.test(txtA(a)));
+      if (remeteDecl)
+        add("DECLARACAO_SEM_OBRIGACAO", "aviso", "O " + remeteDecl.rotulo + " remete à declaração de uso \"prevista nesta norma\", mas a norma não obriga ninguém a declarar" + (temSel("declaracao") ? " (o artigo da declaração só recomenda)" : "") + ". Quem cumpre não sabe o que declarar, e quem confere não tem o que exigir.",
+          "Coerência entre artigos; LC nº 95/1998, art. 11, II, a; Res. CNE/CP 1/2026, art. 28", remeteDecl);
+    }
+    // proibição total contra usos permitidos
+    const proibeTudo = arts.find(a => a.tipo === "proibicao" && /vedado o uso de (ferramentas de )?(intelig[eê]ncia artificial|ia)\b(?! para)/i.test(a.caput) && !/(para|na produção|nas seguintes|ressalvad|salvo|exceto)/i.test(a.caput.split(/intelig[eê]ncia artificial|\bIA\b/i)[1] || ""));
+    const permite = arts.find(a => a.tipo === "permissao" && a.dispId !== "correcao");
+    if (proibeTudo && permite)
+      add("CONFLITO_PROIBICAO_TOTAL", "erro", "Contradição: o " + permite.rotulo + " permite usar IA em certas tarefas, e o " + proibeTudo.rotulo + " proíbe todo uso de IA nos trabalhos. As duas regras não podem valer juntas. Delimite a proibição (por exemplo, à análise e às conclusões) ou tire a permissão.",
+        "Coerência entre artigos (Decreto nº 12.002/2024, art. 11, II, a)", proibeTudo);
     // ---------- públicos ----------
     const alcPub = publicosDaMinuta(m);
     (est.publicos || []).forEach(pid => {
@@ -380,6 +438,8 @@
     if (!m.guia && inst.colegiado && !(est.iniciativa && est.iniciativa.trim()))
       add("INICIATIVA", "dica", "Diga quem propõe esta norma ao colegiado (passo 1) e confira no regimento se essa pessoa ou órgão tem iniciativa sobre a matéria, qual o quórum e se há parecer prévio. Proposta de quem não tem iniciativa é vício de forma, mesmo que o colegiado aprove.",
         "Regimento da instância; por analogia, CF, art. 61 (iniciativa) e art. 59 (processo)");
+    if (D.diagnostico && !D.diagnostico.some(q => ((est.diagnostico || {})[q.id] || "").trim()))
+      add("DIAGNOSTICO_VAZIO", "dica", "O diagnóstico (passo 2) está em branco, e a nota justificativa sai vazia. Quem vai votar a norma precisa saber que problema ela resolve: responda ao menos à primeira pergunta.", "Decreto nº 12.002/2024, Anexo (nota justificativa)");
     if (escolhidos(est).length === 0 && !(est.livre && est.livre.texto))
       add("VAZIA", "erro", "A norma ainda não tem nenhum dispositivo de conteúdo.", "—");
     return { minuta: m, problemas: P };

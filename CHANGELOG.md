@@ -1,5 +1,20 @@
 # Histórico de alterações
 
+## 1.7 — 9 de dezembro de 2026 — experimental (versão publicada 21)
+
+Correções a partir das 21 minutas que a turma do PRODEMA/UFS escreveu no app na manhã de 9/12/2026. A leitura mostrou que parte dos desvios vinha de brechas do próprio app, e não só de escolhas dos alunos.
+
+- **Com Problema pendente, não sai arquivo.** "Baixar o arquivo (.docx)" e "Copiar o texto" ficam desligados enquanto a revisão aponta Problema (vermelho); a faixa vermelha lista os problemas e também sai na impressão. Cinco minutas tinham permitido a IA corrigir e dar nota (Res. CNE/CP 1/2026, art. 41, IX), e três traziam recomendação "sob pena de reprovação", mesmo com o app acusando o erro.
+- **O defeito aparece no passo 5**, logo abaixo da opção marcada, e não só no passo 7.
+- **Trilha sem pré-seleção.** A tela inicial não marca mais "Educação superior / Para a instituição" (que levava ao colegiado de PPG quem clicava direto em Começar): é preciso escolher as duas opções. Link direto para a turma: `?trilha=aula`, que também esconde o botão "Marcar as opções recomendadas", para que cada tema seja decidido à mão. O passo 1 mostra em que trilha a pessoa está, com botão para trocar. Uma norma guardada segue a trilha escolhida.
+- **Plano de ensino é de uma disciplina.** O campo passa a se chamar "Nome da disciplina", e a revisão acusa (ESCOPO_DISCIPLINA, Problema) quando o nome é de programa, PPG, doutorado, mestrado, curso, colegiado ou grupo.
+- **No plano de ensino, quem apura é o docente.** A dica do campo "Quem acompanha" deixou de sugerir "a Coordenação do Programa" no plano de ensino; se a pessoa puser coordenação ou colegiado, a revisão avisa (APURACAO_FORA_DOCENTE).
+- **Guia não pune.** No modo Orientar, os temas de consequências e apuração não são oferecidos nem entram no texto; "desta norma" vira "deste Guia"; parágrafos sobre apuração e vigência saem; proibições viram "Recomenda-se não..." (antes: "Orienta-se que: é vedado"). Texto próprio com pena num guia é Problema (GUIA_COM_PENA). Uma orientação convertida que menciona "punir" deixou de ser acusada como recomendação com pena.
+- **Coerência:** permissão "declarado nos termos desta norma", ou orientador que confere "a declaração prevista nesta norma", sem artigo que obrigue a declarar (DECLARACAO_SEM_OBRIGACAO, aviso); proibição de todo uso de IA junto com usos permitidos (CONFLITO_PROIBICAO_TOTAL, Problema).
+- **Grupo de pesquisa** que baixa norma recebe aviso: ele pode escrever um guia ou propor a regra ao colegiado (GRUPO_SEM_COMPETENCIA).
+- **Nota justificativa vazia** gera dica para responder ao diagnóstico (DIAGNOSTICO_VAZIO).
+- Nova bateria congelada `app/testes/bateria_turma.js` (23 casos, hash gravado antes da primeira linha do código): 23/23. As baterias antigas mantêm os resultados (26/27, 25/27, 14/14, 27/27, 8/8, 26/26).
+
 ## 1.6 — 29 de novembro de 2026 — experimental (versão publicada 20)
 
 Continuação do pedido da advogada **Clara**: o modo de alterar uma norma vigente, que a versão 1.5 deixou para depois.
