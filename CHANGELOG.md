@@ -1,5 +1,13 @@
 # Histórico de alterações
 
+## 1.8.3 — 15 de dezembro de 2026 — experimental (versão publicada 25)
+
+Ajustes a partir de duas análises comparativas da Resolução CNE/CP nº 1/2026 e da Portaria CAPES nº 494/2026 enviadas por Itamar Freitas em 15/12/2026.
+
+- **Declaração na pós-graduação, sem exagero.** O parágrafo único do art. 11 da Portaria trata do acompanhamento institucional, não da declaração. A opção "todo uso" passa a falar do recurso de IA que o autor acionou dentro de busca, tradução, revisão ou análise de dados, e diz que não se exige identificar funcionalidade automática que ele não acionou nem conhecia. A declaração pede também a etapa do trabalho afetada, ao lado da forma de conferência (recomendação metodológica, além do mínimo do art. 14). O aviso CAPES_DECLARACAO_LIMIAR foi reescrito no mesmo sentido.
+- **Parecer humano não se estende sozinho às bancas.** O aviso CAPES_PARECER diz que o art. 19 vale para os processos da Capes e que a instituição pode, por escolha própria, adotá-lo nas suas bancas.
+- Baterias sem mudança (26/27, 25/27, 14/14, 27/27, 8/8, 26/26, 23/23, 22/22, 5/6, 4/4).
+
 ## 1.8.2 — 15 de dezembro de 2026 — experimental (versão publicada 24)
 
 Teste da 1.8.1 em todas as trilhas e instâncias, com as opções recomendadas, no guia, na demonstração, no modo de alterar norma e na geração do .docx. Antes da 1.8, as opções recomendadas não geravam nenhum aviso; a 1.8 criou três conflitos, corrigidos aqui:
