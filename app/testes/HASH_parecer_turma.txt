@@ -1,0 +1,2 @@
+86a5a20612879dfeb7668bfb9a24bc5c89b9cb1d06c85b9360696b5e8a0dc38b *bateria_parecer_turma.js
+congelado em 2026-12-15T13:52:57-03:00, antes da 1a rodada. Arquivo e textos das minutas ficam fora do repositório (privados, pasta do projeto).
