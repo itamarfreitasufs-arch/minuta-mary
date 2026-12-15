@@ -384,7 +384,7 @@
       add("ESCOPO_DISCIPLINA", "erro", "O plano de ensino vale só para a sua disciplina, e o nome informado (\"" + org + "\") é de um programa, curso ou grupo. Escreva o nome da disciplina. Se a regra é para o programa inteiro, ela é uma resolução do colegiado: volte ao início e escolha \"Para a instituição\".",
         "Competência do docente (plano de ensino); Regimento do programa");
     // no plano de ensino, quem examina o descumprimento é o docente; a coordenação recebe o encaminhamento
-    if (inst.id === "docente" && !m.guia && /(coordena|colegiado|comiss|dire[cç][aã]o|secretaria|pr[oó]-reitoria|reitoria)/i.test(chefiaDe(est)) &&
+    if (inst.id === "docente" && !m.guia && /(coordena|colegiado|comiss|dire[cç][aã]o|secretaria|pr[oó]-reitoria|reitoria|programa|p[oó]s-gradua)/i.test(chefiaDe(est)) &&
         m.artigos.some(a => a.cap === "consequencias" || /\{CHEFIA\}/.test(((dispositivo(a.dispId) || {}).variantes || []).map(v => v.caput + (v.paragrafos || []).join(" ")).join(" "))))
       add("APURACAO_FORA_DOCENTE", "aviso", "No plano de ensino, quem examina o descumprimento é o docente da disciplina. \"" + chefiaDe(est) + "\" não está sob o plano de ensino: o docente pode encaminhar o caso a ela, mas não lhe dar tarefa.",
         "Competência do docente; Decreto nº 12.002/2024, art. 9º");

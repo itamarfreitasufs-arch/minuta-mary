@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 1.9 — 15 de dezembro de 2026 — protótipo em branch (não publicado)
+
+- **Conferir uma norma que já existe (triagem).** Pedido de Itamar Freitas: cola-se uma norma sobre IA (resolução, portaria, plano de ensino, guia) e a Mary devolve uma ficha de conformidade artigo por artigo frente à Resolução CNE/CP nº 1/2026 e, na pós-graduação stricto sensu, à Portaria CAPES nº 494/2026: o que confere, o que conflita, o que pede atenção e o que falta, com a fonte. Sem IA: reaproveita o leitor do modo de alteração, os modelos do app e as regras de revisão. Aparece como triagem, não como parecer jurídico. Arquivo novo `app/parecer.js`; resultados em `app/testes/RELATORIO_parecer.md`.
+- No plano de ensino, o aviso APURACAO_FORA_DOCENTE passa a valer também quando quem examina é "o Programa" ou "a Pós-graduação" (achado nas minutas da turma).
+- Baterias novas congeladas antes do código: `bateria_parecer.js` 18/18; bateria privada da turma 18/19 minutas, 33/33 achados; rodada cega 10/10 (7/10 na primeira passada). Baterias antigas sem mudança (26/27, 25/27, 14/14, 27/27, 8/8, 26/26, 23/23, 22/22, 5/6, 4/4).
+
 ## 1.8.3 — 15 de dezembro de 2026 — experimental (versão publicada 25)
 
 Ajustes a partir de duas análises comparativas da Resolução CNE/CP nº 1/2026 e da Portaria CAPES nº 494/2026 enviadas por Itamar Freitas em 15/12/2026.

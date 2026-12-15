@@ -61,3 +61,4 @@ if(fs.existsSync(p.join(app,"testes/bateria_capes_regressao.js")))
   avaliar("capes-regressao",["dados/conteudo.js","dados/casos.js","motor.js","testes/bateria_capes_regressao.js"],null,null,"BATERIA_CAPES_REGRESSAO");
 if(fs.existsSync(p.join(app,"testes/bateria_capes_regressao2.js")))
   avaliar("capes-regressao2",["dados/conteudo.js","dados/casos.js","motor.js","testes/bateria_capes_regressao2.js"],null,null,"BATERIA_CAPES_REGRESSAO2");
+if(fs.existsSync(p.join(app,"testes/bateria_parecer.js"))) require('child_process').execFileSync(process.execPath,[p.join(app,"testes/rodar_parecer.js"),app],{stdio:"inherit"});
