@@ -114,6 +114,18 @@ A interpretação das disposições que mais pesam na pós-graduação (o alcanc
 
 O art. 46 dá às instituições 12 meses para se adequarem, contados de 12/11/2026.
 
+### 2.1-A Portaria CAPES nº 494/2026 (pós-graduação stricto sensu, desde a versão 1.8)
+
+Publicada no DOU de 14/12/2026 (Seção 1), vale para a pós-graduação stricto sensu, para a avaliação da Capes e para o fomento. O app a usa só quando a norma alcança a pós-graduação (colegiado de PPG; conselho, reitoria ou pró-reitoria cujo nome indica a pós-graduação) e, como dica, no conselho superior.
+
+| Grupo | Dispositivos | O que o app faz |
+| --- | --- | --- |
+| Vedado | art. 9º, § 2º (IA na apresentação e na arguição da defesa); art. 15 (conteúdo oculto); art. 17, § 1º (processo fundado só em detector); art. 30, III (IA como autora); art. 19 (parecer redigido ou fundamentado por IA, nos processos da Capes; por simetria, nas bancas) | Regras CAPES_DEFESA, CAPES_AUTORIA_IA, CAPES_DETECTOR_PROCESSO e CAPES_PARECER no texto próprio; variante com defeito na defesa |
+| Obrigatório | art. 7º (literacia em IA); arts. 8º a 10 (defesa oral insubstituível); arts. 11 e 14 (declaração de todo uso de sistemas de IA, com os sistemas e a finalidade) | PISO_CAPES (aviso no PPG, dica no conselho) e CAPES_DECLARACAO_LIMIAR; temas "Defesa oral sem IA na arguição", "Literacia em IA", "Conteúdo oculto" e "Pareceres e decisões só humanos" |
+| Prazo | art. 42: 180 dias da publicação (até 12/06/2027); art. 41: defesas até essa data ficam fora da Seção II do Capítulo II | Mostrado no passo 4 |
+
+A Portaria é ato de uma fundação federal e não revoga nem substitui a Resolução CNE/CP nº 1/2026: as duas valem juntas na pós-graduação, e, onde diferem (o "uso relevante" do art. 28 da Resolução contra a declaração de todo uso dos arts. 11 e 14 da Portaria), o app segue a regra mais exigente para os programas.
+
 Texto usado: cópia da ABMES do Diário Oficial da União de 12/11/2026 (Edição 213-B, Seção 1 Extra B, p. 7). O site do DOU bloqueou o download automático; recomenda-se conferir com a versão do DOU.
 
 ### 2.2 Técnica legislativa

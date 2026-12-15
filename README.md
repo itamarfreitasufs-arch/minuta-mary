@@ -1,10 +1,10 @@
 # Minuta, Mary! — Writing AI policies | Escola de legisladores
 
-> **Versão em teste (1.7, 9 de dezembro de 2026).** Novas versões podem sair a qualquer momento. Avise se algo não servir à sua instituição.
+> **Versão em teste (1.8, 15 de dezembro de 2026).** Novas versões podem sair a qualquer momento. Avise se algo não servir à sua instituição.
 
 Protocolo de **Itamar Freitas** (Universidade Federal de Sergipe), preparado com assistência de IA.
 
-Uma escola de legisladores para escrever normas sobre uso de IA na educação, com base na Resolução CNE/CP nº 1/2026. Quatro trilhas: educação básica ou superior, para a instituição ou para a sala de aula. O app funciona sem IA, com regras locais: nada do que você escreve sai do aparelho. A minuta é apoio educacional, sem valor jurídico, para revisão pela instância competente.
+Uma escola de legisladores para escrever normas sobre uso de IA na educação, com base na Resolução CNE/CP nº 1/2026 e, na pós-graduação stricto sensu, na Portaria CAPES nº 494/2026. Quatro trilhas: educação básica ou superior, para a instituição ou para a sala de aula. O app funciona sem IA, com regras locais: nada do que você escreve sai do aparelho. A minuta é apoio educacional, sem valor jurídico, para revisão pela instância competente.
 
 [App publicado](https://iaeduca.online/mary/). Pode ser instalado no celular, sem loja: abra o endereço e use "Instalar no celular", no rodapé.
 
@@ -18,8 +18,10 @@ Baterias congeladas (o hash de cada uma está em `app/testes/HASH*.txt`):
 - `app/testes/basica.html`: educação básica, instituição. Esperado **25/27**; as falhas 01 e 23 vêm do mesmo defeito do teste (a busca por "a a " acha "revista a cada").
 - `app/testes/basica_aula.html`: educação básica, sala de aula. Esperado **14/14**.
 - `app/testes/validade.html`: validade e técnica da LC nº 95/1998, nas trilhas superior e básica. Esperado **27/27** e **8/8**.
+- `app/testes/bateria_alteracao.js` e `app/testes/bateria_turma.js`: esperado **26/26** e **23/23**.
+- `app/testes/bateria_capes.js`: Portaria CAPES nº 494/2026 na pós-graduação. Esperado **22/22**.
 
-Sem navegador: `node app/testes/rodar_node.js app` roda as cinco baterias. A validação cega está em `app/testes/validacao_cega/`.
+Sem navegador: `node app/testes/rodar_node.js app` roda todas as baterias. A validação cega está em `app/testes/validacao_cega/`.
 
 ## Estrutura
 

@@ -87,6 +87,28 @@ window.DADOS = {
                      responsabilidade: "responsabilidade intelectual", direitos: "proteção de direitos" }
   },
 
+  /* ---------- v22: Portaria CAPES nº 494, de 10 de dezembro de 2026 (DOU de 14/12/2026) ----------
+     Vale para a pós-graduação stricto sensu, para a avaliação da Capes e para o fomento. Prazo de adequação dos programas:
+     180 dias da publicação (art. 42), mais curto que os 12 meses da Resolução CNE/CP nº 1/2026 (art. 46). */
+  pisoCapes: {
+    norma: "Portaria CAPES nº 494, de 10 de dezembro de 2026",
+    prazo: "180 dias contados de 14/12/2026, ou seja, até 12/06/2027 (art. 42); defesas realizadas até essa data não se sujeitam às regras da defesa oral (art. 41)",
+    vedado: [
+      { art: "art. 9º, § 2º", texto: "Usar IA para formular, sugerir ou complementar respostas durante a apresentação e a arguição da defesa, ressalvada a tecnologia assistiva justificada." },
+      { art: "art. 9º, § 4º", texto: "Substituir a defesa oral por avaliação automatizada." },
+      { art: "art. 15", texto: "Inserir conteúdo oculto ou instruções para manipular sistemas automatizados de avaliação." },
+      { art: "art. 17, § 1º", texto: "Abrir processo administrativo com base só em relatório de detector de IA." },
+      { art: "art. 30, III e IV", texto: "Atribuir autoria ou coautoria à IA; incluir citações falsas ou imprecisas geradas pela ferramenta." },
+      { art: "arts. 3º, parágrafo único, e 19", texto: "Decidir só por IA sobre avaliação, fomento ou certificação de etapas da formação; redigir parecer ou fundamentar decisão com IA (processos da Capes)." }
+    ],
+    obrigatorio: [
+      { art: "art. 7º", texto: "O programa oferece um conjunto mínimo de atividades de literacia em IA, previsto no regimento ou no projeto pedagógico.", disp: "literacia" },
+      { art: "arts. 8º a 10", texto: "A defesa oral é etapa insubstituível, e o regimento do programa se adapta à vedação de IA na arguição.", disp: "defesa_oral" },
+      { art: "arts. 11 e 14", texto: "O uso de sistemas de IA (não só a generativa) é declarado no próprio trabalho, com os sistemas e a finalidade.", disp: "declaracao" },
+      { art: "arts. 6º, 12 e 13", texto: "O programa acompanha os efeitos da IA, revisa suas normas periodicamente e registra as ações no relatório da Avaliação de Permanência." }
+    ]
+  },
+
   /* Variantes com defeito próprias desta trilha (além das já conhecidas do motor). */
   riscos: {
     sancao_servidor: { codigo: "SANCAO_SEM_COMPETENCIA", nivel: "erro", msg: "Esta instância não pode criar pena para professor ou gestor: a sanção disciplinar de servidor depende de lei (o estatuto), e a de empregado, do contrato de trabalho. A norma pode desfazer o ato irregular (a nota dada só pela IA, por exemplo) e encaminhar o caso ao regime disciplinar.", fonte: "CF, art. 5º, XXXIX e LV; Lei nº 8.112/1990, art. 127 (servidores federais); estatutos estaduais e municipais; CLT" }
@@ -159,7 +181,7 @@ window.DADOS = {
           ficha: { conteudo: "não usar IA", condicao: "—", destinatario: "não identificado", ocasiao: "—", meio: "autoridade" } } ] },
 
     { id: "declaracao", cap: "transparencia", titulo: "Declaração de uso", cobre: ["transparencia", "integridade"], piso: "declaracao",
-      base: "Res. CNE/CP 1/2026, arts. 27, § 2º, e 28", casos: ["F01-D009", "F75-D112"], instancias: "todas",
+      base: "Res. CNE/CP 1/2026, arts. 27, § 2º, e 28; Portaria CAPES nº 494/2026, arts. 11 e 14 (pós-graduação stricto sensu)", casos: ["F01-D009", "F75-D112"], instancias: "todas",
       variantes: [
         { tipo: "obrigacao", rotulo: "Obrigar a declarar",
           caput: "O autor de trabalho acadêmico que tenha usado ferramenta de inteligência artificial de forma relevante declarará, na introdução ou na seção de metodologia:",
@@ -175,10 +197,17 @@ window.DADOS = {
                    ocasiao: "na entrega de cada trabalho", meio: "nodalidade" } },
         { tipo: "obrigacao", rotulo: "Obrigar \"sempre que possível\"", risco: "vaga",
           caput: "O uso de inteligência artificial deverá ser declarado sempre que possível.",
-          ficha: { conteudo: "declarar o uso", condicao: "\"sempre que possível\"", destinatario: "não identificado", ocasiao: "—", meio: "autoridade" } } ] },
+          ficha: { conteudo: "declarar o uso", condicao: "\"sempre que possível\"", destinatario: "não identificado", ocasiao: "—", meio: "autoridade" } },
+        { tipo: "obrigacao", rotulo: "Obrigar a declarar todo uso (pós-graduação stricto sensu)",
+          caput: "O pós-graduando declarará, na dissertação, na tese ou em outro trabalho acadêmico, os sistemas de inteligência artificial utilizados e a finalidade de cada uso, inclusive os incorporados a ferramentas de busca, de análise de dados, de tradução e de revisão textual.",
+          paragrafos: ["A declaração indicará também a forma de conferência dos resultados pelo autor.",
+                       "Não se exigirá a entrega do histórico integral das conversas com a ferramenta; trechos poderão ser pedidos pela {CHEFIA}, de forma motivada, em caso de apuração.",
+                       "A falta da declaração será comunicada pelo orientador ou pela banca à {CHEFIA}, que adotará as providências previstas nesta norma."],
+          ficha: { conteudo: "declarar os sistemas de IA usados e a finalidade de cada uso", condicao: "ter usado sistema de IA no trabalho",
+                   destinatario: "pós-graduando", ocasiao: "na entrega de cada trabalho", meio: "autoridade", consequencia: "comunicação à coordenação" } } ] },
 
     { id: "responsabilidade", cap: "transparencia", titulo: "Responsabilidade intelectual e autoria", cobre: ["responsabilidade", "autoria"],
-      base: "Res. CNE/CP 1/2026, arts. 10, § 1º, e 28, parágrafo único", casos: [], instancias: "todas",
+      base: "Res. CNE/CP 1/2026, arts. 10, § 1º, e 28, parágrafo único; Portaria CAPES nº 494/2026, art. 30, III", casos: [], instancias: "todas",
       variantes: [
         { tipo: "obrigacao", rotulo: "Afirmar a responsabilidade do autor",
           caput: "O autor responde pela seleção, verificação, veracidade e adequação do conteúdo produzido com apoio de inteligência artificial.",
@@ -207,7 +236,7 @@ window.DADOS = {
           caput: "É permitido o uso de ferramentas de inteligência artificial para corrigir e atribuir nota aos trabalhos escritos.",
           ficha: { conteudo: "corrigir e dar nota com IA", condicao: "—", destinatario: "avaliadores", ocasiao: "em cada avaliação", meio: "autoridade" } } ] },
 
-    { id: "detector", cap: "avaliacao", titulo: "Detectores de texto gerado por IA", cobre: ["direitos", "integridade"], base: "Res. CNE/CP 1/2026, arts. 40, § 1º, IX, e 41, X",
+    { id: "detector", cap: "avaliacao", titulo: "Detectores de texto gerado por IA", cobre: ["direitos", "integridade"], base: "Res. CNE/CP 1/2026, arts. 40, § 1º, IX, e 41, X; Portaria CAPES nº 494/2026, art. 17",
       casos: ["F29-D004", "F29-D005"], instancias: "todas",
       variantes: [
         { tipo: "proibicao", rotulo: "Detector só como indício",
@@ -218,7 +247,7 @@ window.DADOS = {
           caput: "Os trabalhos serão submetidos a ferramenta de detecção e, se detectado uso inadequado de inteligência artificial, receberão nota zero.",
           ficha: { conteudo: "dar nota zero", condicao: "\"uso inadequado\" detectado", destinatario: "estudante afetado", ocasiao: "em cada trabalho", meio: "autoridade", consequencia: "nota zero" } } ] },
 
-    { id: "bancas", cap: "avaliacao", titulo: "Sigilo nas bancas e pareceres", cobre: ["direitos"], base: "Res. CNE/CP 1/2026, arts. 10, § 2º, e 15",
+    { id: "bancas", cap: "avaliacao", titulo: "Sigilo nas bancas e pareceres", cobre: ["direitos"], base: "Res. CNE/CP 1/2026, arts. 10, § 2º, e 15; Portaria CAPES nº 494/2026, art. 18 (por simetria)",
       casos: [], instancias: ["conselho", "proreitoria", "ppg"],
       variantes: [
         { tipo: "proibicao", rotulo: "Proibir inserir trabalhos inéditos",
@@ -415,7 +444,51 @@ window.DADOS = {
         { tipo: "proibicao", rotulo: "Proibir, com consequência",
           caput: "É vedado ao autor usar inteligência artificial para redigir o texto do trabalho acadêmico, ressalvados os usos de apoio permitidos nesta norma.",
           paragrafos: ["O descumprimento será examinado nos termos do capítulo das consequências desta norma."],
-          ficha: { conteudo: "não redigir o texto com IA", condicao: "salvo usos de apoio permitidos", destinatario: "autor do trabalho", ocasiao: "elaboração de trabalhos (repetível)", meio: "autoridade", consequencia: "remissão ao capítulo das consequências" } } ] }
+          ficha: { conteudo: "não redigir o texto com IA", condicao: "salvo usos de apoio permitidos", destinatario: "autor do trabalho", ocasiao: "elaboração de trabalhos (repetível)", meio: "autoridade", consequencia: "remissão ao capítulo das consequências" } } ] },
+
+    /* ---------- v22: Portaria CAPES nº 494, de 10 de dezembro de 2026 (pós-graduação stricto sensu) ---------- */
+    { id: "defesa_oral", cap: "avaliacao", titulo: "Defesa oral sem IA na arguição", cobre: ["autoria", "integridade"], base: "Portaria CAPES nº 494/2026, arts. 8º, 9º e 10",
+      casos: [], instancias: ["conselho", "proreitoria", "ppg"], capes: true,
+      variantes: [
+        { tipo: "proibicao", rotulo: "Vedar IA na apresentação e na arguição",
+          caput: "É vedado ao pós-graduando utilizar sistemas de inteligência artificial para formular, sugerir ou complementar respostas e argumentos durante a apresentação e a arguição da defesa de dissertação ou tese, em qualquer modalidade de realização.",
+          paragrafos: ["Ressalva-se o uso de recursos de acessibilidade e de tecnologia assistiva por pessoa com deficiência, quando necessários à sua plena participação, com justificativa apresentada previamente à {CHEFIA}.",
+                       "A banca examinadora conduzirá a arguição de modo a verificar o domínio do pós-graduando sobre o problema investigado, a metodologia, os resultados e as escolhas intelectuais do trabalho, e a defesa oral não será substituída por avaliação automatizada."],
+          ficha: { conteudo: "não usar IA para responder na defesa", condicao: "apresentação e arguição, presencial ou híbrida; ressalva de acessibilidade",
+                   destinatario: "pós-graduando; banca examinadora", ocasiao: "em cada defesa", meio: "autoridade" } },
+        { tipo: "permissao", rotulo: "Permitir consulta à IA na arguição", risco: "capes_defesa",
+          caput: "É permitido ao pós-graduando consultar ferramenta de inteligência artificial durante a arguição da defesa, desde que informe a banca.",
+          ficha: { conteudo: "consultar IA na arguição", condicao: "informar a banca", destinatario: "pós-graduando", ocasiao: "em cada defesa", meio: "autoridade" } } ] },
+
+    { id: "literacia", cap: "formacao", titulo: "Literacia em IA para pós-graduandos", cobre: ["integridade", "direitos"], base: "Portaria CAPES nº 494/2026, art. 7º; Res. CNE/CP 1/2026, art. 11",
+      casos: [], instancias: ["conselho", "proreitoria", "ppg"], capes: true,
+      variantes: [
+        { tipo: "obrigacao", rotulo: "Assegurar o conjunto mínimo",
+          caput: "A {CHEFIA} assegurará aos pós-graduandos um conjunto mínimo de atividades de literacia em inteligência artificial, sob a forma de disciplina, módulo, curso de curta duração ou atividade formativa equivalente, que trate de:",
+          incisos: ["fundamentos, tipos e limitações dos sistemas de inteligência artificial;", "vieses, erros e demais riscos dos resultados produzidos por esses sistemas;",
+                    "integridade científica, autoria, originalidade, plágio e declaração do uso;", "proteção de dados pessoais, privacidade, sigilo e propriedade intelectual;",
+                    "verificação de fontes e avaliação crítica de conteúdos gerados ou mediados por inteligência artificial;", "implicações éticas, sociais, ambientais e epistêmicas do uso;",
+                    "normas institucionais, nacionais e das agências de fomento sobre o uso de inteligência artificial na pesquisa."],
+          paragrafos: ["As atividades de que trata este artigo constarão do regimento ou do projeto pedagógico do programa."],
+          ficha: { conteudo: "oferecer atividades mínimas de literacia em IA", condicao: "programa de pós-graduação stricto sensu",
+                   destinatario: "{CHEFIA}", ocasiao: "em cada turma ingressante", meio: "organização" } } ] },
+
+    { id: "conteudo_oculto", cap: "transparencia", titulo: "Conteúdo oculto e instruções para enganar a IA", cobre: ["integridade"], base: "Portaria CAPES nº 494/2026, arts. 4º, VIII, 15 e 16",
+      casos: [], instancias: "todas", capes: true,
+      variantes: [
+        { tipo: "proibicao", rotulo: "Vedar instruções ocultas",
+          caput: "É vedado inserir em trabalhos, projetos, relatórios, pareceres, anexos ou metadados conteúdo oculto, como texto em cor igual à do fundo, em fonte reduzida ou em camadas, ou instruções destinadas a manipular ferramentas automatizadas de leitura ou de avaliação.",
+          paragrafos: ["Não se inclui na vedação a menção visível e identificada a essas técnicas quando forem objeto legítimo do trabalho, como na pesquisa em segurança da informação."],
+          ficha: { conteudo: "não esconder instruções para máquinas no documento", condicao: "documentos submetidos à avaliação",
+                   destinatario: "autores, proponentes e avaliadores", ocasiao: "em cada submissão", meio: "autoridade" } } ] },
+
+    { id: "parecer_humano", cap: "avaliacao", titulo: "Pareceres e decisões só humanos", cobre: ["responsabilidade", "direitos"], base: "Portaria CAPES nº 494/2026, arts. 3º, parágrafo único, e 19 (por simetria); Res. CNE/CP 1/2026, arts. 29 e 41, IX",
+      casos: [], instancias: ["conselho", "proreitoria", "ppg"], capes: true,
+      variantes: [
+        { tipo: "proibicao", rotulo: "Reservar o parecer à banca",
+          caput: "É vedado aos membros de banca examinadora, aos pareceristas e às comissões de seleção usar ferramenta de inteligência artificial para redigir o texto do parecer ou para fundamentar a decisão, que lhes cabe de forma exclusiva e indelegável.",
+          ficha: { conteudo: "não redigir nem fundamentar parecer com IA", condicao: "avaliação de trabalhos, projetos e candidatos",
+                   destinatario: "bancas, pareceristas e comissões de seleção", ocasiao: "em cada avaliação", meio: "autoridade" } } ] }
   ],
 
   /* ---------- Perguntas do diagnóstico (Anexo do Decreto nº 12.002/2024, adaptado) ---------- */

@@ -55,3 +55,5 @@ if(fs.existsSync(p.join(app,"testes/bateria_alteracao.js"))){
 }
 if(fs.existsSync(p.join(app,"testes/bateria_turma.js")))
   avaliar("turma",["dados/conteudo.js","dados/casos.js","motor.js","testes/bateria_turma.js"],null,null,"BATERIA_TURMA");
+if(fs.existsSync(p.join(app,"testes/bateria_capes.js")))
+  avaliar("capes",["dados/conteudo.js","dados/casos.js","motor.js","testes/bateria_capes.js"],null,null,"BATERIA_CAPES");

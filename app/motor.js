@@ -45,6 +45,13 @@
       .replace(/(^|[^\wÀ-ú])(A|a) \{CHEFIA\}/g, (_, pre, A) => pre + (A === "A" ? ch.charAt(0).toUpperCase() + ch.slice(1) : ch))
       .replace(/\{CHEFIA\}/g, ch);
   }
+  /* v22: a norma alcança a pós-graduação stricto sensu? (Portaria CAPES nº 494/2026) */
+  function ehPosGraduacao(est) {
+    if (!D.pisoCapes) return false;
+    const id = est.instancia;
+    if (id === "ppg") return true;
+    return ["conselho", "reitoria", "proreitoria"].includes(id) && /(p[oó]s-gradua|stricto sensu|\bPPGs?\b|\bPRPG\b|\bPROPG\b|\bPOSGRAP\b)/i.test(est.orgao || "");
+  }
   function aplicavel(disp, est) {
     return (disp.instancias === "todas" || disp.instancias.includes(est.instancia)) && (!disp.etapas || !est.etapa || disp.etapas.includes(est.etapa));
   }
@@ -84,7 +91,7 @@
 
     artigos.push({ cap: "_pre", tipo: "preliminar", origem: "LC nº 95/1998, art. 7º; Decreto nº 12.002/2024, art. 6º (objeto e âmbito nos primeiros dispositivos)",
       caput: nomeNorma + " dispõe sobre o uso de ferramentas de inteligência artificial " + TX("objeto", "nas atividades de ensino, pesquisa e elaboração de trabalhos acadêmicos") + " " + alcance(est) + ".",
-      paragrafos: [nomeNorma + " observa as diretrizes da Resolução CNE/CP nº 1, de 11 de novembro de 2026, " + (TX("politica", null) || ("e a política institucional de uso de inteligência artificial" + (est.instituicao ? " da " + est.instituicao : ""))) + "."],
+      paragrafos: [nomeNorma + " observa as diretrizes da Resolução CNE/CP nº 1, de 11 de novembro de 2026, " + (ehPosGraduacao(est) ? "as da " + D.pisoCapes.norma + ", " : "") + (TX("politica", null) || ("e a política institucional de uso de inteligência artificial" + (est.instituicao ? " da " + est.instituicao : ""))) + "."],
       ficha: { conteudo: "definir objeto e âmbito", destinatario: "toda a unidade", ocasiao: "—", condicao: "—", meio: "—" } });
 
     for (const cap of D.capitulos) {
@@ -402,6 +409,42 @@
     if (proibeTudo && permite)
       add("CONFLITO_PROIBICAO_TOTAL", "erro", "Contradição: o " + permite.rotulo + " permite usar IA em certas tarefas, e o " + proibeTudo.rotulo + " proíbe todo uso de IA nos trabalhos. As duas regras não podem valer juntas. Delimite a proibição (por exemplo, à análise e às conclusões) ou tire a permissão.",
         "Coerência entre artigos (Decreto nº 12.002/2024, art. 11, II, a)", proibeTudo);
+    // ---------- v22: Portaria CAPES nº 494/2026 (pós-graduação stricto sensu) ----------
+    const PG = ehPosGraduacao(est);
+    const FONTE_CAPES = "Portaria CAPES nº 494/2026";
+    const NEGA = /(vedad|proibid|\bn[aã]o\b|nenhum|jamais|nunca)/i;
+    const PERMITE = /(poder[aáã]o?|podem|\bpode\b|permitid|permite-se|autorizad|facultad|faculta-se|admitid|admite-se)/i;
+    const MAQ = /(intelig[eê]ncia artificial|\bIA\b|ferramenta|sistema|chatbot)/i;
+    const defesaModelo = arts.find(a => a.risco === "capes_defesa");
+    if (defesaModelo) add("CAPES_DEFESA", "erro", "Permite usar IA durante a arguição. A Portaria CAPES veda ao pós-graduando usar IA para formular, sugerir ou complementar respostas na apresentação e na arguição, presencial ou híbrida; só a tecnologia assistiva justificada fica ressalvada.", FONTE_CAPES + ", art. 9º, § 2º", defesaModelo);
+    if (livre) {
+      const t = [livre.caput, ...livre.incisos, ...livre.paragrafos].join(" ");
+      if (!defesaModelo && /(argui[cç][aã]o|apresenta[cç][aã]o d[ao] (defesa|trabalho|disserta|tese)|durante a defesa|na defesa|sess[aã]o de defesa|sess[aã]o p[uú]blica de defesa)/i.test(t) && !/(parecer|prepar|antes d[ao] (sess|defesa|apresenta))/i.test(t) && MAQ.test(t) && PERMITE.test(t) && !NEGA.test(t))
+        add("CAPES_DEFESA", PG ? "erro" : "aviso", PG ? "Permite usar IA durante a defesa. A Portaria CAPES veda ao pós-graduando usar IA para formular, sugerir ou complementar respostas na apresentação e na arguição; só a tecnologia assistiva justificada fica ressalvada."
+          : "Permite usar IA durante a defesa. Na pós-graduação stricto sensu isso é vedado pela Portaria CAPES; fora dela, confira se a defesa ainda mede o domínio do próprio autor sobre o trabalho.", FONTE_CAPES + ", arts. 8º e 9º, § 2º", livre);
+      if (((/(intelig[eê]ncia artificial|\bIA\b|ferramenta|sistema|chatbot|modelo)[^.]{0,80}\b(indicad|listad|reconhecid|considerad|apontad|mencionad|inclu[ií]d|figurar|constar|aparecer)[a-zà-ú]*\s+(como\s+)?(autor|coautor|co-autor)/i.test(t))
+           || (MAQ.test(t) && /(lista|rol|rela[cç][aã]o) de (autores|coautores)|entre os (autores|coautores)/i.test(t))
+           || /(atribu[a-zà-ú-]+|conced[a-zà-ú-]+|reconhec[a-zà-ú-]+)\s+(a\s+)?(autoria|coautoria)\s+(a|à|ao|aos|às)\s+[^.]{0,30}(ferramenta|sistema|intelig|\bIA\b)/i.test(t)) && !NEGA.test(t))
+        add("CAPES_AUTORIA_IA", "erro", "Admite a IA como autora ou coautora. Autor é a pessoa que cria a obra, e a Portaria CAPES veda atribuir autoria ou coautoria a sistemas de IA. Declare o uso da ferramenta; não a ponha entre os autores.", FONTE_CAPES + ", art. 30, III; Lei nº 9.610/1998, art. 11", livre);
+      if (/detec/i.test(t) && /(instaur|abert|abrir|processo|apura[cç])/i.test(t) && !/(apenas|somente|isoladamente|exclusivamente como|alerta|triagem|ind[ií]cio|outras (provas|evid)|\bn[aã]o\b|vedad|proibid)/i.test(t))
+        add("CAPES_DETECTOR_PROCESSO", "aviso", "Abre apuração só porque o detector acusou. Detector serve de triagem e alerta inicial: o processo não pode se fundar apenas no relatório automatizado, e a infração depende de revisão humana e de prova concreta (plágio, dado falsificado, referência inexistente).", FONTE_CAPES + ", art. 17, §§ 1º e 2º; Res. CNE/CP 1/2026, art. 41, X", livre);
+      if ((/parecer/i.test(t) || (/(decis[aã]o|\bnota\b|conceito)/i.test(t) && /(banca|parecerista|avaliador|comiss[aã]o)/i.test(t))) && MAQ.test(t) && /(redig|elabor|escrev|fundament|ger[ae]|atribu)/i.test(t) && PERMITE.test(t) && !NEGA.test(t))
+        add("CAPES_PARECER", "aviso", "Deixa a IA redigir ou fundamentar o parecer. Nos processos da Capes, parecer, nota e decisão são atribuição exclusiva e indelegável de pessoa; por simetria, a banca e o parecerista da instituição respondem pelo texto e pela decisão.", FONTE_CAPES + ", arts. 3º, parágrafo único, e 19; Res. CNE/CP 1/2026, art. 29", livre);
+    }
+    if (PG) {
+      const v = selDe("declaracao");
+      if (temSel("declaracao") && (v === 0 || v === 1))
+        add("CAPES_DECLARACAO_LIMIAR", "aviso", "Na pós-graduação stricto sensu, a Portaria CAPES manda declarar no próprio trabalho o uso de sistemas de IA, com os sistemas e a finalidade, e vale para todos eles, não só para a IA generativa (busca, tradução, revisão textual, análise de dados). O filtro de \"uso relevante\"" + (v === 1 ? " e a simples recomendação não bastam" : " não basta") + ": escolha \"Obrigar a declarar todo uso (pós-graduação stricto sensu)\" no tema da declaração.",
+          FONTE_CAPES + ", arts. 11 e 14", arts.find(a => a.dispId === "declaracao"));
+    }
+    if (!m.guia && (PG || inst.id === "conselho")) {
+      const ok = id => temSel(id) && dispositivo(id) && dispositivo(id).variantes[selDe(id)] && !dispositivo(id).variantes[selDe(id)].risco;
+      const okDecl = ok("declaracao") && dispositivo("declaracao").variantes[selDe("declaracao")].tipo === "obrigacao";
+      const faltaCapes = [!ok("literacia") && "literacia em IA para os pós-graduandos (art. 7º)", !ok("defesa_oral") && "defesa oral sem IA na arguição (arts. 9º e 10)", !okDecl && "obrigação de declarar o uso no trabalho (art. 14)"].filter(Boolean);
+      if (faltaCapes.length)
+        add("PISO_CAPES", PG ? "aviso" : "dica", (PG ? "Pós-graduação stricto sensu: a Portaria CAPES nº 494/2026 manda o programa adequar suas normas em " : "Se a instituição oferece pós-graduação stricto sensu, a Portaria CAPES nº 494/2026 pede adequação em ") + D.pisoCapes.prazo.split(" (art. 42)")[0] + ". Ainda faltam: " + faltaCapes.join("; ") + ".",
+          FONTE_CAPES + ", arts. 7º, 9º, 10, 14 e 42");
+    }
     // ---------- públicos ----------
     const alcPub = publicosDaMinuta(m);
     (est.publicos || []).forEach(pid => {
@@ -445,5 +488,5 @@
     return { minuta: m, problemas: P };
   }
 
-  G.Motor = { grupoDe, epigrafe, ementa, preambulo, publicosDe, publicosDaMinuta, normalizar, ordinal, romano, rotuloArt, rotuloPar, montar, revisar, textoMinuta, textoArtigo, blocos, instancia, dispositivo, aplicavel, escolhidos, preencher };
+  G.Motor = { ehPosGraduacao, grupoDe, epigrafe, ementa, preambulo, publicosDe, publicosDaMinuta, normalizar, ordinal, romano, rotuloArt, rotuloPar, montar, revisar, textoMinuta, textoArtigo, blocos, instancia, dispositivo, aplicavel, escolhidos, preencher };
 })(typeof window !== "undefined" ? window : globalThis);

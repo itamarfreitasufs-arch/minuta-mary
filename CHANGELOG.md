@@ -1,5 +1,17 @@
 # Histórico de alterações
 
+## 1.8 — 15 de dezembro de 2026 — experimental (versão publicada 22)
+
+A Portaria CAPES nº 494, de 10 de dezembro de 2026 (DOU de 14/12/2026, Seção 1), fixa regras de uso de IA na pós-graduação stricto sensu, na avaliação e no fomento da Capes. Esta versão a incorpora ao lado da Resolução CNE/CP nº 1/2026, só quando a norma alcança a pós-graduação.
+
+- **Passo 4 (piso):** no colegiado de PPG, e no conselho, na reitoria ou na pró-reitoria de pós-graduação, aparece o quadro da Portaria, com vedações, obrigações e o prazo de 180 dias (até 12/06/2027, art. 42).
+- **Quatro temas novos:** "Defesa oral sem IA na arguição" (arts. 8º a 10, com ressalva da tecnologia assistiva), "Literacia em IA para pós-graduandos" (art. 7º, sete conteúdos), "Conteúdo oculto e instruções para enganar a IA" (art. 15) e "Pareceres e decisões só humanos" (art. 19, por simetria nas bancas).
+- **Declaração de todo uso (pós-graduação):** nova opção no tema da declaração, com os sistemas e a finalidade de cada uso, inclusive busca, tradução, revisão textual e análise de dados (arts. 11 e 14). No PPG, a opção do "uso relevante" recebe aviso (CAPES_DECLARACAO_LIMIAR).
+- **Revisão:** PISO_CAPES (aviso no PPG, dica no conselho) quando faltam literacia, defesa oral ou obrigação de declarar; no texto próprio, CAPES_DEFESA (IA na arguição), CAPES_AUTORIA_IA (IA como autora; também Lei nº 9.610/1998, art. 11), CAPES_DETECTOR_PROCESSO (apuração aberta só pelo detector, art. 17) e CAPES_PARECER (parecer redigido ou fundamentado por IA).
+- O art. 1º da minuta da pós-graduação passa a citar a Portaria. As fontes de declaração, detector, responsabilidade e bancas citam os artigos correspondentes.
+- Nova bateria congelada `app/testes/bateria_capes.js` (22 casos, hash gravado antes da primeira linha do código): 22/22. As baterias antigas mantêm os resultados (26/27, 25/27, 14/14, 27/27, 8/8, 26/26, 23/23).
+- Validação cega em três rodadas de frases novas (`app/testes/validacao_cega/cego_capes1.js` a `cego_capes3.js`): antes de cada ajuste, 10 de 14, 12 de 14 e 8 de 10 (30 de 38, 79%), sem alarme falso nos 18 controles; depois dos ajustes, 38 de 38. Nos 356 textos-modelo do app colados como texto próprio, nenhuma regra nova dispara.
+
 ## 1.7 — 9 de dezembro de 2026 — experimental (versão publicada 21)
 
 Correções a partir das 21 minutas que a turma do PRODEMA/UFS escreveu no app na manhã de 9/12/2026. A leitura mostrou que parte dos desvios vinha de brechas do próprio app, e não só de escolhas dos alunos.
