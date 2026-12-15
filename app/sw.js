@@ -1,9 +1,9 @@
 /* Minuta, Mary! — funcionamento sem internet.
    Regra: com internet, sempre a versão publicada mais recente (rede primeiro); sem internet, a última cópia guardada.
    Não guarda nada do que a pessoa escreve (isso fica no localStorage do aparelho) e não toca no contador. */
-const CACHE = "mary-v22";
-const BASICO = ["./", "index.html", "app.js?v=22", "motor.js?v=22", "alterar.js?v=22", "docx.js?v=22", "dados/conteudo.js?v=22", "dados/casos.js?v=22",
-  "dados/basica.js?v=22", "dados/basica_aula.js?v=22", "manifest.webmanifest",
+const CACHE = "mary-v23";
+const BASICO = ["./", "index.html", "app.js?v=23", "motor.js?v=23", "alterar.js?v=23", "docx.js?v=23", "dados/conteudo.js?v=23", "dados/casos.js?v=23",
+  "dados/basica.js?v=23", "dados/basica_aula.js?v=23", "manifest.webmanifest", "normas/portaria_capes_494_2026.html",
   "icones/icone-192.png", "icones/icone-512.png", "icones/icone-maskable-512.png", "icones/apple-touch-icon.png"];
 
 self.addEventListener("install", ev => {

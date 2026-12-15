@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 1.8.1 — 15 de dezembro de 2026 — experimental (versão publicada 23)
+
+- **Portaria CAPES nº 494/2026 na íntegra**, para consulta: `app/normas/portaria_capes_494_2026.html`, com link no quadro da Portaria (passo 4) e na página "Sobre". Cópia extraída do PDF publicado pela Capes (DOU de 14/12/2026), com indicação do original e do código de autenticidade. Fica guardada para uso sem internet.
+- Baterias sem mudança (26/27, 25/27, 14/14, 27/27, 8/8, 26/26, 23/23, 22/22).
+
 ## 1.8 — 15 de dezembro de 2026 — experimental (versão publicada 22)
 
 A Portaria CAPES nº 494, de 10 de dezembro de 2026 (DOU de 14/12/2026, Seção 1), fixa regras de uso de IA na pós-graduação stricto sensu, na avaliação e no fomento da Capes. Esta versão a incorpora ao lado da Resolução CNE/CP nº 1/2026, só quando a norma alcança a pós-graduação.
