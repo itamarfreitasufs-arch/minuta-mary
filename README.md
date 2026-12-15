@@ -1,6 +1,6 @@
 # Minuta, Mary! — Writing AI policies | Escola de legisladores
 
-> **Versão em teste (1.8.1, 15 de dezembro de 2026).** Novas versões podem sair a qualquer momento. Avise se algo não servir à sua instituição.
+> **Versão em teste (1.8.2, 15 de dezembro de 2026).** Novas versões podem sair a qualquer momento. Avise se algo não servir à sua instituição.
 
 Protocolo de **Itamar Freitas** (Universidade Federal de Sergipe), preparado com assistência de IA.
 
@@ -20,6 +20,7 @@ Baterias congeladas (o hash de cada uma está em `app/testes/HASH*.txt`):
 - `app/testes/validade.html`: validade e técnica da LC nº 95/1998, nas trilhas superior e básica. Esperado **27/27** e **8/8**.
 - `app/testes/bateria_alteracao.js` e `app/testes/bateria_turma.js`: esperado **26/26** e **23/23**.
 - `app/testes/bateria_capes.js`: Portaria CAPES nº 494/2026 na pós-graduação. Esperado **22/22**.
+- `app/testes/bateria_capes_regressao.js` e `bateria_capes_regressao2.js`: conflitos achados no teste da 1.8.1. Esperado **5/6** e **4/4**; a falha R06 é defeito do próprio teste (usa a opção de publicações anterior à correção da 1.8.2).
 
 Sem navegador: `node app/testes/rodar_node.js app` roda todas as baterias. A validação cega está em `app/testes/validacao_cega/`.
 

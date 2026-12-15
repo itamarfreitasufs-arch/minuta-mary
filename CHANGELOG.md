@@ -1,5 +1,15 @@
 # Histórico de alterações
 
+## 1.8.2 — 15 de dezembro de 2026 — experimental (versão publicada 24)
+
+Teste da 1.8.1 em todas as trilhas e instâncias, com as opções recomendadas, no guia, na demonstração, no modo de alterar norma e na geração do .docx. Antes da 1.8, as opções recomendadas não geravam nenhum aviso; a 1.8 criou três conflitos, corrigidos aqui:
+
+- **Falso conflito de redação.** O tema "Pareceres e decisões só humanos" ("redigir o texto do parecer") era lido como proibição de usar IA na redação do trabalho e disparava CONFLITO_REDACAO contra a permissão de revisar o próprio texto (conselho, pró-reitoria e PPG). O parecer agora fica fora dessa conferência.
+- **Recomendadas contra o próprio aviso.** Na pós-graduação, "Marcar as opções recomendadas" escolhia a declaração do "uso relevante", que a revisão logo acusava (CAPES_DECLARACAO_LIMIAR). Agora escolhe a declaração de todo uso. No guia, que não obriga, o aviso não aparece.
+- **Duas regras de declaração na mesma norma.** O artigo de publicações mandava declarar só o "uso relevante" nos artigos, e o da declaração, todo uso nas dissertações e teses. Nova opção de publicações para a pós-graduação (sistemas e finalidade de cada uso), recomendada no PPG; a antiga recebe o aviso do limiar.
+- As fontes que citam a Portaria indicam "(pós-graduação)", para não parecer que ela obriga cursos de graduação. A demonstração usa as opções da pós-graduação e mantém só o erro proposital do detector.
+- Baterias congeladas novas `bateria_capes_regressao.js` (6 casos) e `bateria_capes_regressao2.js` (4 casos), hash gravado antes de cada correção: 5/6 e 4/4. A falha R06 é defeito do próprio teste: ele reproduz as recomendadas com a opção de publicações anterior à correção. As demais mantêm os resultados (26/27, 25/27, 14/14, 27/27, 8/8, 26/26, 23/23, 22/22).
+
 ## 1.8.1 — 15 de dezembro de 2026 — experimental (versão publicada 23)
 
 - **Portaria CAPES nº 494/2026 na íntegra**, para consulta: `app/normas/portaria_capes_494_2026.html`, com link no quadro da Portaria (passo 4) e na página "Sobre". Cópia extraída do PDF publicado pela Capes (DOU de 14/12/2026), com indicação do original e do código de autenticidade. Fica guardada para uso sem internet.

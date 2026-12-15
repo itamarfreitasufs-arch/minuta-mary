@@ -701,9 +701,10 @@
       signatario: "Fulana de Tal — Presidente do Colegiado",
       diagnostico: Object.fromEntries(D.diagnostico.map(q => [q.id, q.ex])),
       modo: "regular", revisaoAnos: 2, vigenciaDias: 0,
-      selecoes: { usos_apoio: 0, usos_reservados: 0, declaracao: 0, responsabilidade: 0, plano_ensino: 0, correcao: 0,
+      selecoes: { usos_apoio: 0, usos_reservados: 0, declaracao: 3, responsabilidade: 0, plano_ensino: 0, correcao: 0,
                   detector: 1, bancas: 0, dados_sensiveis: 0, treinamento: 0, formacao: 0, acompanhamento: 0, revisao_humana: 0, consequencias: 0,
-                  orientador: 0, docente_uso: 0, tecnicos: 0, apuracao: 0, duvidas: 0, publicacoes: 0, selecao: 0 }
+                  orientador: 0, docente_uso: 0, tecnicos: 0, apuracao: 0, duvidas: 0, publicacoes: 1, selecao: 0,
+                  defesa_oral: 0, literacia: 0, parecer_humano: 0 }
     });
     if (PREF.alcance === "aula") {
       Object.assign(E, { instancia: "docente", orgao: "Disciplina Teoria da História I", chefia: "o docente responsável",
@@ -790,7 +791,7 @@
       return; }
     if (t.id === "demo") { const temDados = E.orgao || E.instituicao || Object.keys(E.selecoes || {}).length;
       if (!temDados || confirm("O exemplo substitui o que você já preencheu. Continuar?")) demo(); }
-    if (t.id === "recomendadas") { D.dispositivos.filter(d => M.aplicavel(d, E) && !(E.modo === "orientar" && d.cap === "consequencias")).forEach(d => { if (E.selecoes[d.id] === undefined) { const i = d.variantes.findIndex(v => !v.risco); if (i >= 0) E.selecoes[d.id] = i; } }); salvar(); render(); return; }
+    if (t.id === "recomendadas") { D.dispositivos.filter(d => M.aplicavel(d, E) && !(E.modo === "orientar" && d.cap === "consequencias")).forEach(d => { if (E.selecoes[d.id] === undefined) { const i = (d.recomendadaPos !== undefined && M.ehPosGraduacao(E) && E.modo !== "orientar") ? d.recomendadaPos : d.variantes.findIndex(v => !v.risco); if (i >= 0) E.selecoes[d.id] = i; } }); salvar(); render(); return; }
     if (t.id === "zerar") { ev.preventDefault(); if (confirm("Apagar tudo o que foi preenchido?")) { E = novo(); salvar(); render(); } }
     if (t.id === "baixar") { exportar(); t.textContent = "Baixado: minuta-mary.docx (veja os downloads do navegador)"; }
     if (t.id === "copiar") { const { minuta, problemas } = M.revisar(E); if (problemas.some(p => p.nivel === "erro")) return; const txt = M.textoMinuta(minuta, E);

@@ -1,0 +1,2 @@
+705cfbf10752857b1ad6a98999ff4682abb46ba2ee1ee33cf0b2a9c6abcae1c3 *bateria_capes_regressao.js
+congelado em 2026-12-15T12:15:43-03:00, antes da correção

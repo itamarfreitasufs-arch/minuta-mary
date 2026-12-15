@@ -181,7 +181,7 @@ window.DADOS = {
           ficha: { conteudo: "não usar IA", condicao: "—", destinatario: "não identificado", ocasiao: "—", meio: "autoridade" } } ] },
 
     { id: "declaracao", cap: "transparencia", titulo: "Declaração de uso", cobre: ["transparencia", "integridade"], piso: "declaracao",
-      base: "Res. CNE/CP 1/2026, arts. 27, § 2º, e 28; Portaria CAPES nº 494/2026, arts. 11 e 14 (pós-graduação stricto sensu)", casos: ["F01-D009", "F75-D112"], instancias: "todas",
+      base: "Res. CNE/CP 1/2026, arts. 27, § 2º, e 28; Portaria CAPES nº 494/2026, arts. 11 e 14 (pós-graduação stricto sensu)", casos: ["F01-D009", "F75-D112"], instancias: "todas", recomendadaPos: 3,
       variantes: [
         { tipo: "obrigacao", rotulo: "Obrigar a declarar",
           caput: "O autor de trabalho acadêmico que tenha usado ferramenta de inteligência artificial de forma relevante declarará, na introdução ou na seção de metodologia:",
@@ -207,7 +207,7 @@ window.DADOS = {
                    destinatario: "pós-graduando", ocasiao: "na entrega de cada trabalho", meio: "autoridade", consequencia: "comunicação à coordenação" } } ] },
 
     { id: "responsabilidade", cap: "transparencia", titulo: "Responsabilidade intelectual e autoria", cobre: ["responsabilidade", "autoria"],
-      base: "Res. CNE/CP 1/2026, arts. 10, § 1º, e 28, parágrafo único; Portaria CAPES nº 494/2026, art. 30, III", casos: [], instancias: "todas",
+      base: "Res. CNE/CP 1/2026, arts. 10, § 1º, e 28, parágrafo único; Portaria CAPES nº 494/2026, art. 30, III (pós-graduação)", casos: [], instancias: "todas",
       variantes: [
         { tipo: "obrigacao", rotulo: "Afirmar a responsabilidade do autor",
           caput: "O autor responde pela seleção, verificação, veracidade e adequação do conteúdo produzido com apoio de inteligência artificial.",
@@ -236,7 +236,7 @@ window.DADOS = {
           caput: "É permitido o uso de ferramentas de inteligência artificial para corrigir e atribuir nota aos trabalhos escritos.",
           ficha: { conteudo: "corrigir e dar nota com IA", condicao: "—", destinatario: "avaliadores", ocasiao: "em cada avaliação", meio: "autoridade" } } ] },
 
-    { id: "detector", cap: "avaliacao", titulo: "Detectores de texto gerado por IA", cobre: ["direitos", "integridade"], base: "Res. CNE/CP 1/2026, arts. 40, § 1º, IX, e 41, X; Portaria CAPES nº 494/2026, art. 17",
+    { id: "detector", cap: "avaliacao", titulo: "Detectores de texto gerado por IA", cobre: ["direitos", "integridade"], base: "Res. CNE/CP 1/2026, arts. 40, § 1º, IX, e 41, X; Portaria CAPES nº 494/2026, art. 17 (pós-graduação)",
       casos: ["F29-D004", "F29-D005"], instancias: "todas",
       variantes: [
         { tipo: "proibicao", rotulo: "Detector só como indício",
@@ -361,12 +361,16 @@ window.DADOS = {
           ficha: { conteudo: "não inserir dados pessoais; conferir documentos", condicao: "sem contrato institucional de proteção de dados",
                    destinatario: "servidores técnico-administrativos e coordenação", ocasiao: "em cada rotina administrativa", meio: "autoridade" } } ] },
 
-    { id: "publicacoes", cap: "transparencia", titulo: "Artigos, publicações e pareceres", cobre: ["transparencia", "integridade"], base: "Res. CNE/CP 1/2026, art. 28",
-      casos: [], instancias: ["conselho", "proreitoria", "ppg"],
+    { id: "publicacoes", cap: "transparencia", titulo: "Artigos, publicações e pareceres", cobre: ["transparencia", "integridade"], base: "Res. CNE/CP 1/2026, art. 28; Portaria CAPES nº 494/2026, art. 14 (pós-graduação)",
+      casos: [], instancias: ["conselho", "proreitoria", "ppg"], recomendadaPos: 1,
       variantes: [
         { tipo: "obrigacao", rotulo: "Obrigar a declarar e a parecer pessoalmente",
           caput: "Discentes e docentes que publiquem {ALCANCE} declararão o uso relevante de inteligência artificial nos artigos que submeterem, seguindo também as regras da revista, e, quando atuarem como pareceristas, elaborarão pessoalmente seus pareceres.",
           ficha: { conteudo: "declarar o uso em artigos; parecer pessoal", condicao: "uso relevante de IA; atuação como parecerista",
+                   destinatario: "discentes e docentes (autores e pareceristas)", ocasiao: "a cada submissão ou parecer", meio: "autoridade" } },
+        { tipo: "obrigacao", rotulo: "Obrigar a declarar todo uso e a parecer pessoalmente (pós-graduação stricto sensu)",
+          caput: "Discentes e docentes que publiquem {ALCANCE} declararão os sistemas de inteligência artificial utilizados e a finalidade de cada uso nos artigos que submeterem, seguindo também as regras da revista, e, quando atuarem como pareceristas, elaborarão pessoalmente seus pareceres.",
+          ficha: { conteudo: "declarar os sistemas e a finalidade nos artigos; parecer pessoal", condicao: "uso de sistema de IA; atuação como parecerista",
                    destinatario: "discentes e docentes (autores e pareceristas)", ocasiao: "a cada submissão ou parecer", meio: "autoridade" } } ] },
 
     { id: "materiais_terceiros", cap: "dados", titulo: "Textos de colegas e materiais de terceiros", cobre: ["direitos"], base: "Lei nº 9.610/1998 (direitos autorais); Res. CNE/CP 1/2026, arts. 10, § 2º, e 15",
@@ -473,7 +477,7 @@ window.DADOS = {
           ficha: { conteudo: "oferecer atividades mínimas de literacia em IA", condicao: "programa de pós-graduação stricto sensu",
                    destinatario: "{CHEFIA}", ocasiao: "em cada turma ingressante", meio: "organização" } } ] },
 
-    { id: "conteudo_oculto", cap: "transparencia", titulo: "Conteúdo oculto e instruções para enganar a IA", cobre: ["integridade"], base: "Portaria CAPES nº 494/2026, arts. 4º, VIII, 15 e 16",
+    { id: "conteudo_oculto", cap: "transparencia", titulo: "Conteúdo oculto e instruções para enganar a IA", cobre: ["integridade"], base: "Portaria CAPES nº 494/2026, arts. 4º, VIII, 15 e 16 (pós-graduação e processos da Capes; nas demais instâncias, boa prática)",
       casos: [], instancias: "todas", capes: true,
       variantes: [
         { tipo: "proibicao", rotulo: "Vedar instruções ocultas",

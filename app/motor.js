@@ -357,7 +357,7 @@
     const arts = m.artigos.filter(a => !a.cap.startsWith("_"));
     const txtA = a => [a.caput, ...a.incisos, ...a.paragrafos].join(" ");
     const permiteRevisao = arts.find(a => a.dispId === "usos_apoio" && a.tipo === "permissao");
-    const contraRedacao = arts.find(a => (a.tipo === "proibicao" || a.tipo === "recomendacao") && /(redação|redigir)/i.test(txtA(a)) && !/(ressalvad|salvo|exceto|apoio permitidos)/i.test(txtA(a)));
+    const contraRedacao = arts.find(a => a.dispId !== "parecer_humano" && (a.tipo === "proibicao" || a.tipo === "recomendacao") && /(redação|redigir)/i.test(txtA(a)) && !/(ressalvad|salvo|exceto|apoio permitidos)/i.test(txtA(a)));
     if (permiteRevisao && contraRedacao)
       add("CONFLITO_REDACAO", "aviso", "Conflito: o " + permiteRevisao.rotulo + " permite usar IA na revisão do texto, mas o " + contraRedacao.rotulo + " desaconselha ou proíbe usar IA na redação, sem ressalva. Quem lê não sabe se pode revisar o próprio texto com IA.", "Coerência entre artigos (Decreto nº 12.002/2024, art. 11, II, a)", contraRedacao);
     const regraDetector = arts.find(a => a.dispId === "detector" && a.tipo === "proibicao");
@@ -431,11 +431,14 @@
       if ((/parecer/i.test(t) || (/(decis[aã]o|\bnota\b|conceito)/i.test(t) && /(banca|parecerista|avaliador|comiss[aã]o)/i.test(t))) && MAQ.test(t) && /(redig|elabor|escrev|fundament|ger[ae]|atribu)/i.test(t) && PERMITE.test(t) && !NEGA.test(t))
         add("CAPES_PARECER", "aviso", "Deixa a IA redigir ou fundamentar o parecer. Nos processos da Capes, parecer, nota e decisão são atribuição exclusiva e indelegável de pessoa; por simetria, a banca e o parecerista da instituição respondem pelo texto e pela decisão.", FONTE_CAPES + ", arts. 3º, parágrafo único, e 19; Res. CNE/CP 1/2026, art. 29", livre);
     }
-    if (PG) {
+    if (PG && !m.guia) { // guia não obriga: o limiar da declaração só pesa na norma
       const v = selDe("declaracao");
       if (temSel("declaracao") && (v === 0 || v === 1))
         add("CAPES_DECLARACAO_LIMIAR", "aviso", "Na pós-graduação stricto sensu, a Portaria CAPES manda declarar no próprio trabalho o uso de sistemas de IA, com os sistemas e a finalidade, e vale para todos eles, não só para a IA generativa (busca, tradução, revisão textual, análise de dados). O filtro de \"uso relevante\"" + (v === 1 ? " e a simples recomendação não bastam" : " não basta") + ": escolha \"Obrigar a declarar todo uso (pós-graduação stricto sensu)\" no tema da declaração.",
           FONTE_CAPES + ", arts. 11 e 14", arts.find(a => a.dispId === "declaracao"));
+      const artPub = arts.find(a => a.dispId === "publicacoes" && selDe("publicacoes") === 0);
+      if (artPub) add("CAPES_DECLARACAO_LIMIAR", "aviso", "O " + artPub.rotulo + " manda declarar só o \"uso relevante\" nos artigos. Na pós-graduação stricto sensu, a Portaria CAPES pede declarar os sistemas de IA usados e a finalidade de cada uso (art. 14); a regra dos artigos fica desigual à das dissertações e teses. Escolha a opção \"Obrigar a declarar todo uso e a parecer pessoalmente (pós-graduação stricto sensu)\".",
+        FONTE_CAPES + ", arts. 11 e 14", artPub);
     }
     if (!m.guia && (PG || inst.id === "conselho")) {
       const ok = id => temSel(id) && dispositivo(id) && dispositivo(id).variantes[selDe(id)] && !dispositivo(id).variantes[selDe(id)].risco;

@@ -57,3 +57,7 @@ if(fs.existsSync(p.join(app,"testes/bateria_turma.js")))
   avaliar("turma",["dados/conteudo.js","dados/casos.js","motor.js","testes/bateria_turma.js"],null,null,"BATERIA_TURMA");
 if(fs.existsSync(p.join(app,"testes/bateria_capes.js")))
   avaliar("capes",["dados/conteudo.js","dados/casos.js","motor.js","testes/bateria_capes.js"],null,null,"BATERIA_CAPES");
+if(fs.existsSync(p.join(app,"testes/bateria_capes_regressao.js")))
+  avaliar("capes-regressao",["dados/conteudo.js","dados/casos.js","motor.js","testes/bateria_capes_regressao.js"],null,null,"BATERIA_CAPES_REGRESSAO");
+if(fs.existsSync(p.join(app,"testes/bateria_capes_regressao2.js")))
+  avaliar("capes-regressao2",["dados/conteudo.js","dados/casos.js","motor.js","testes/bateria_capes_regressao2.js"],null,null,"BATERIA_CAPES_REGRESSAO2");
