@@ -18,7 +18,10 @@
   const palavras = t => new Set(semAcento(t).replace(/\{[A-Z_]+\}/g, " ").match(/[a-z]{4,}/g) || []);
   /* Guia e plano numerados "1. Texto" viram "Art. 1 Texto"; "1. DOS USOS" (em maiúsculas) é título de capítulo. */
   function preparar(texto) {
-    return (texto || "").replace(/\r/g, "").split("\n").map(l => {
+    const t0 = (texto || "").replace(/\r/g, "").replace(/(\b(?:do|da|no|na|ao|à|pelo|pela|nos|nas|dos|das|o|e|ou|conforme|ver|vide)[ \t]*\n?[ \t]*)Art\.(?=\s*\d)/g, "$1art.");
+    const temArt = /^\s*Art\.?\s*\d/m.test(t0);
+    return t0.split("\n").map(l => {
+      if (temArt) return l;
       const m = /^\s*(\d{1,3})\.\s+(.+)$/.exec(l);
       if (!m) return l;
       const resto = m[2].trim();
@@ -84,9 +87,10 @@
     let fundamento = op.fundamento !== undefined ? op.fundamento : "";
     if (op.fundamento === undefined && (m = /lhe confere[m]?\s+(.+?)(?:,\s*e tendo em vista|,\s*(?:RESOLVE|resolve)|\s+RESOLVE)/i.exec(cab))) fundamento = /\[indicar/i.test(m[1]) ? "" : m[1].trim();
     if (op.fundamento === undefined && !fundamento && (m = /atribui[cç][oõ]es\s+(?:estatut[aá]rias|regimentais)?\s*(?:previstas|conferidas)\s+n[oa]\s+(art\.[^,]+)/i.exec(cab))) fundamento = m[1].trim();
+    if (op.fundamento === undefined && !fundamento && (m = /(?:lhe\s+(?:foram\s+)?conferid[oa]s|que lhe conferem|com amparo n[oa]s?|com fundamento n[oa]s?)\s+(.{3,240}?)(?:;\s|,\s*(?:nos termos|considerando|e tendo|tendo em vista)|\s+e,?\s+CONSIDERANDO|\s+RESOLVE|$)/i.exec(cab)) && /(art\.?|artigo|regimento|regulamento|estatuto|resolu|portaria)/i.test(m[1]) && !/\[indicar/i.test(m[1])) fundamento = m[1].trim();
     const num = { um: 1, uma: 1, dois: 2, duas: 2, "três": 3, tres: 3, quatro: 4, cinco: 5 };
     let revisaoAnos = 0;
-    if ((m = /revist[oa]s?,? a cada (\d+|um|uma|dois|duas|tr[eê]s|quatro|cinco) anos?/i.exec(corpo))) revisaoAnos = Number(m[1]) || num[semAcento(m[1])] || 0;
+    if ((m = /revis(?:t|ad)[oa]s?,? a cada (\d+|um|uma|dois|duas|tr[eê]s|quatro|cinco)(?: \(\w+\))? anos?/i.exec(corpo))) revisaoAnos = Number(m[1]) || num[semAcento(m[1])] || 0;
     if (!revisaoAnos && /revist[oa]s? anualmente/i.test(corpo)) revisaoAnos = 1;
     let vigenciaDias = 0;
     if ((m = /vigor\s+(?:ap[oó]s decorridos\s+|em\s+)?(\d+|trinta|sessenta|noventa)\s+dias/i.exec(corpo))) vigenciaDias = Number(m[1]) || { trinta: 30, sessenta: 60, noventa: 90 }[semAcento(m[1])] || 0;
@@ -232,14 +236,16 @@
       // citar "propriedade intelectual" como caso de sigilo não é decidir a titularidade da obra
       // guia não cria regra: reserva de lei (dados, autoria) não se aplica a recomendação
       if (h.guia && ["DADOS_PESSOAIS_LEI", "AUTORIA_LEI", "RESERVA_LEGAL"].includes(p.codigo)) return;
-      if (p.codigo === "AUTORIA_LEI" && it && !/(pertenc|titular|considera-se autor|ser[aá] (considerad|reconhecid)[oa] autor|cess[aã]o de direitos|cede\w* [^.]*direito|direitos (patrimoniais|morais))/i.test(it.texto)) return;
+      // regra protetiva ("vedação", "não deverão ser inseridos") ou que remete à LGPD não legisla sobre dados
+      if (p.codigo === "DADOS_PESSOAIS_LEI" && it && /(veda[cç][aã]o|vedad[oa]|proibid[oa]|n[aã]o (dever[aã]o|devem|podem|poder[aã]o) ser inserid|\bLGPD\b|13\.709|Lei Geral de Prote[cç][aã]o de Dados)/i.test(it.texto)) return;
+      if (p.codigo === "AUTORIA_LEI" && it && !/(pertenc|titular(idade)?\s+d[aeo]s?\s+(obra|direito|trabalho|produ)|considera-se autor|ser[aá] (considerad|reconhecid)[oa] autor|cess[aã]o de direitos|cede\w* [^.]*direito|direitos (patrimoniais|morais))/i.test(it.texto)) return;
       if (p.codigo === "ART27_PRINCIPIOS" && (principiosLivres || h.guia)) { if (principiosLivres) return; p = Object.assign({}, p, { nivel: "aviso" }); }
       const q = { codigo: p.codigo, nivel: p.codigo === "COMPETENCIA" ? "aviso" : p.nivel, msg: p.msg, fonte: p.fonte, art: it ? it.rotulo : null };
       if (p.codigo === "COMPETENCIA") q.msg = "Esta instância não costuma ter competência para esta regra. Confira no regimento; se não tiver, a regra deve ser proposta a quem tem.";
       if (it) { if (!it.achados.some(x => x.codigo === q.codigo)) it.achados.push(q); }
       else if (!geral.some(x => x.codigo === q.codigo)) geral.push(q);
     };
-    const PRINC = { autoria: /autoria/i, integridade: /integridade/i, transparencia: /transpar[eê]ncia/i, responsabilidade: /responsabili/i, direitos: /(privacidade|prote[cç][aã]o de dados|direitos)/i };
+    const PRINC = { autoria: /autoria/i, integridade: /integridade/i, transparencia: /transpar[eê]n(cia|te)/i, responsabilidade: /(responsabili|respons[aá]ve(l|is))/i, direitos: /(privacidade|prote[cç][aã]o de dados|direitos)/i };
     const princCobertos = Object.keys(PRINC).filter(k => PRINC[k].test(corpo));
     const principiosLivres = princCobertos.length === Object.keys(PRINC).length;
     const base = M().revisar(est);
@@ -291,6 +297,14 @@
       const proc = itens.find(it => /(instaur|abert|abrir|abrir[aá])[^.]*(processo|apura[cç])|processo disciplinar|ser[aá] (punid|reprovad|desligad)/i.test(it.texto) && /(detec|[ií]ndice|percentual|constatad|resultado)/i.test(it.texto) && !/revis[aã]o humana|outras (provas|evid)/i.test(it.texto));
       if (proc) anota({ codigo: "CAPES_DETECTOR_PROCESSO", nivel: "aviso", msg: "Abre apuração ou pune a partir do resultado do detector. Detector serve de triagem e alerta inicial: o processo não pode se fundar apenas no relatório automatizado, e a infração depende de revisão humana e de prova concreta.", fonte: "Portaria CAPES nº 494/2026, art. 17, §§ 1º e 2º; Res. CNE/CP 1/2026, art. 41, X" }, proc);
     }
+    // "revoga(m) as disposições em contrário", em qualquer forma (LC nº 95/1998, art. 9º)
+    const revGen = itens.find(it => /revoga(das|dos|m|r[aá])?(-se)?\s+as\s+disposi[cç][oõ]es\s+em\s+contr[aá]rio/i.test(it.texto) && !it.achados.some(x => x.codigo === "REVOGACAO_GENERICA"));
+    if (revGen) anota({ codigo: "REVOGACAO_GENERICA", nivel: "erro", msg: "A cláusula \"revogam-se as disposições em contrário\" não deve ser usada: liste o que se revoga.", fonte: "LC nº 95/1998, art. 9º; Decreto nº 12.002/2024, art. 15, § 1º" }, revGen);
+    // pena que vai além do que um programa, curso ou docente pode criar
+    if (["ppg", "curso", "docente"].includes(h.instancia)) {
+      const cassa = itens.find(it => /(cassa[cç][aã]o|cassar)\s+(d[eo]\s+|o\s+)?(diploma|t[ií]tulo)|anula[cç][aã]o\s+d[ae]\s+(defesa|diploma|t[ií]tulo)/i.test(it.texto) && !it.achados.some(x => x.codigo === "SANCAO_FORA_COMPETENCIA"));
+      if (cassa) anota({ codigo: "SANCAO_FORA_COMPETENCIA", nivel: "aviso", msg: "Prevê anular defesa ou cassar diploma. Isso vai além do que esta instância pode criar: depende do Estatuto ou do Regimento Geral e de processo com defesa. Remeta ao regime disciplinar e à instância competente.", fonte: "CF, art. 5º, II e LV; Lei nº 9.784/1999, arts. 2º e 53" }, cassa);
+    }
     if (h.instancia !== "docente" && !h.guia && !h.temVigencia)
       anota({ codigo: "SEM_VIGENCIA", nivel: "aviso", msg: "A norma não diz quando entra em vigor.", fonte: "LC nº 95/1998, art. 8º" }, null);
 
@@ -311,12 +325,13 @@
     const okDecl = okSel("declaracao") && Dd.dispositivos.find(d => d.id === "declaracao").variantes[sel.declaracao].tipo === "obrigacao";
     const exige = (Dd.piso.exige || ["conselho"]).includes(h.instancia);
     const comunicaLivre = /(plano|programa)s? de ensino[^.]{0,200}|[^.]{0,200}(plano|programa)s? de ensino/i.test(corpo) && /(explicit|inform|defin|deix|clar)[^.]{0,200}(plano|programa)s? de ensino|(plano|programa)s? de ensino[^.]{0,200}(explicit|inform|defin|deix|clar|permitid|vedad|admitid)/i.test(corpo);
+    const comunicaDoc = /(docente|professor)[^.]{0,160}(defin|deix\w* clar|explicit|inform)[^.]{0,200}(permitid|vedad|proib|admitid)/i.test(corpo);
     const conf = { principios: Dd.piso.principios.every(p => cobre.has(p)) || principiosLivres, declaracao: okDecl || declObrig, revisao: h.revisaoAnos > 0,
-      comunicacao: okSel("docente_uso") || okSel("plano_ensino") || comunicaLivre, revisaoHumana: okSel("revisao_humana") || /revis[aã]o,? (por pessoa|humana)/i.test(corpo) };
+      comunicacao: okSel("docente_uso") || okSel("plano_ensino") || comunicaLivre || comunicaDoc, revisaoHumana: okSel("revisao_humana") || /revis[aã]o,? (por pessoa|humana)/i.test(corpo) };
     (Dd.piso.obrigatorio || []).filter(o => o.cobre && conf[o.cobre] !== undefined).forEach(o =>
       res.faltas.push({ id: o.cobre, norma: "Res. CNE/CP 1/2026, " + o.art, texto: o.texto, status: conf[o.cobre] ? "confere" : (exige ? "falta" : "nao_tratado") }));
     if (leitura.posGraduacao && Dd.pisoCapes) {
-      const itDecl = itens.find(it => it.livre && /declar/i.test(it.texto) && MAQ.test(it.texto) && /(especific|formul[aá]rio|finalidade)/i.test(it.texto));
+      const itDecl = itens.find(it => it.livre && /declar/i.test(it.texto) && MAQ.test(it.texto) && /(especific|formul[aá]rio|finalidade|detalh|qualquer esp[eé]cie|ferramentas de (IA|intelig[eê]ncia artificial) utilizadas)/i.test(it.texto));
       const okDeclPG = (okSel("declaracao") && sel.declaracao === 3) || (declObrig && itDecl && !/(relevante|substancia|significativ|quando aplic|quando couber)/i.test(itDecl.texto));
       const confC = { literacia: okSel("literacia"), defesa_oral: okSel("defesa_oral"), declaracao: okDeclPG };
       Dd.pisoCapes.obrigatorio.forEach(o => {
