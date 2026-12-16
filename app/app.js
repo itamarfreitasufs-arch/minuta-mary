@@ -175,6 +175,7 @@
         <div class="atalhos">
           ${emBreve(PREF) || !trilhaEscolhida() ? "" : `<button class="atalho" id="demo">${ICO.olho}<span>Ver uma demonstração</span></button>`}
           ${PREF.alcance === "inst" && !emBreve(PREF) ? `<button class="atalho" data-ir="alterar">${ICO.lapis}<span>Alterar uma norma que já existe</span></button>` : ""}
+          ${TRILHA === "superior" && trilhaEscolhida() ? `<button class="atalho" data-ir="parecer">${ICO.olho}<span>Conferir uma norma que já existe (triagem, experimental)</span></button>` : ""}
           <button class="atalho" data-ir="casos">${ICO.livro}<span>Aprender com ${CASOS.length} casos reais${TRILHA === "superior" ? "" : " do ensino superior"}</span></button>
         </div>
       </div>
@@ -715,6 +716,82 @@
   }
 
   /* ---------- eventos ---------- */
+
+  /* ---------- parecer (triagem) de norma existente — protótipo v26 ---------- */
+  const PR = window.Parecer;
+  const EX_PARECER = ["RESOLUÇÃO Nº 7, DE 4 DE AGOSTO DE 2026", "Dispõe sobre o uso de inteligência artificial no Programa de Pós-Graduação em História.",
+    "O COLEGIADO DO PROGRAMA DE PÓS-GRADUAÇÃO EM HISTÓRIA, no uso das atribuições que lhe confere o art. 12 do Regimento Interno, RESOLVE:",
+    "Art. 1º Esta Resolução dispõe sobre o uso de ferramentas de inteligência artificial no âmbito do Programa.",
+    "Art. 2º É permitido o uso de inteligência artificial para revisão gramatical e tradução de resumos, desde que declarado nos termos desta norma.",
+    "Art. 3º É vedado o uso de inteligência artificial nas dissertações e teses.",
+    "Art. 4º Os trabalhos das disciplinas poderão ser corrigidos por ferramenta de inteligência artificial, que atribuirá a nota.",
+    "Art. 5º O resultado de detector de texto gerado por inteligência artificial será usado apenas como indício.",
+    "Art. 6º O discente que usar inteligência artificial sem declarar será desligado do Programa.",
+    "Art. 7º Esta Resolução entra em vigor na data de sua publicação."].join("\n");
+  const PAR = () => { if (!E.parecer) E.parecer = { texto: "", tipo: "" }; return E.parecer; };
+  const NOME_TIPO = { docente: "plano de ensino (regras de uma disciplina)", guia: "guia (orienta, não obriga)", ppg: "resolução de colegiado de programa de pós-graduação", curso: "resolução de colegiado de curso",
+    conselho: "resolução do conselho superior (política institucional)", reitoria: "portaria da reitoria", proreitoria: "instrução normativa de pró-reitoria", extensao: "norma de extensão" };
+  const ST = { confere: ["Confere", "t-verde"], conflita: ["Conflita", "t-vermelho"], atencao: ["Atenção", "t-laranja"], sem_referencia: ["Sem referência", "t-cinza"], falta: ["Falta", "t-vermelho"], nao_tratado: ["Não tratado", "t-cinza"] };
+  const selo = s => `<span class="tipo ${ST[s][1]}">${ST[s][0]}</span>`;
+  function rodaParecer() {
+    const P = PAR(); if (!(P.texto || "").trim()) return null;
+    const op = {}; if (P.tipo === "guia") op.modo = "orientar"; else if (P.tipo) op.instancia = P.tipo;
+    return PR.analisar(P.texto, op);
+  }
+  T.parecer = () => {
+    const P = PAR();
+    return `<h2>Conferir uma norma que já existe <small>(experimental)</small></h2>
+    <div class="licao"><b>Isto é triagem, não parecer jurídico.</b> Cole uma norma sobre uso de inteligência artificial (resolução, portaria, plano de ensino, guia). A Mary devolve uma ficha, artigo por artigo, com o que confere, o que falta e o que conflita com a Resolução CNE/CP nº 1/2026 e, na pós-graduação stricto sensu, com a Portaria CAPES nº 494/2026, sempre com a fonte. As regras leem padrões de texto, não o sentido: acham ausências e frases típicas e podem deixar passar uma redação incomum. Confira cada ponto na fonte antes de usar.</div>
+    <label class="campo">Cole aqui o texto inteiro da norma</label>
+    <textarea data-par="texto" rows="10" placeholder="Copie do site, do SEI, do SIPAC ou do PDF e cole aqui. Linhas quebradas do PDF são juntadas.">${esc(P.texto)}</textarea>
+    <label class="campo">Que norma é esta?</label>
+    <select data-par="tipo"><option value="">Deixar a Mary descobrir pelo cabeçalho</option>${Object.entries(NOME_TIPO).map(([v, n]) => `<option value="${v}" ${P.tipo === v ? "selected" : ""}>${esc(n.charAt(0).toUpperCase() + n.slice(1))}</option>`).join("")}</select>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0"><button class="prim" id="parLer">Conferir</button><button class="sec" id="parExemplo">Ver com um exemplo</button></div>
+    <div id="par-saida"></div>
+    ${botoes("inicio", null)}`;
+  };
+  function saidaParecer() {
+    const el = document.getElementById("par-saida"); if (!el) return;
+    const r = rodaParecer(); if (!r) { el.innerHTML = ""; return; }
+    if (!r.leitura.artigos) { el.innerHTML = r.problemas.map(p => `<div class="problema p-erro"><b>Não consegui ler:</b> ${esc(p.msg)}</div>`).join(""); return; }
+    const Lr = r.leitura, cont = s => r.itens.filter(i => i.status === s).length;
+    const nomeN = n => n === "erro" ? "Conflito" : n === "aviso" ? "Aviso" : "Dica";
+    const ord = { erro: 0, aviso: 1, dica: 2 };
+    const gerais = r.geral.slice().sort((a, b) => ord[a.nivel] - ord[b.nivel]);
+    const faltas = r.faltas.filter(f => f.status === "falta");
+    el.innerHTML = `<h3>Como a Mary leu</h3>
+      <div class="cartao">Li <b>${Lr.artigos}</b> artigo(s) como <b>${esc(NOME_TIPO[Lr.tipo] || Lr.tipo)}</b>${Lr.orgao ? `, no âmbito de <b>${esc(Lr.orgao)}</b>` : ""}${Lr.posGraduacao ? ", com a Portaria CAPES nº 494/2026 (pós-graduação stricto sensu)" : ""}. Se o tipo estiver errado, escolha-o acima: a conferência muda com a instância.
+      ${Lr.avisosLeitura.length ? `<br><small>${esc(Lr.avisosLeitura.join(" "))}</small>` : ""}</div>
+      <p>${selo("confere")} ${cont("confere")} &nbsp; ${selo("conflita")} ${cont("conflita")} &nbsp; ${selo("atencao")} ${cont("atencao")} &nbsp; ${selo("sem_referencia")} ${cont("sem_referencia")} &nbsp; ${faltas.length ? selo("falta") + " " + faltas.length + " ponto(s) do piso" : ""}</p>
+      ${gerais.length ? `<h3>Sobre a norma inteira</h3>` + gerais.map(p => `<div class="problema p-${p.nivel}"><b>${nomeN(p.nivel)}:</b> ${esc(p.msg)}${p.fonte ? `<small>${esc(p.fonte)}</small>` : ""}</div>`).join("") : ""}
+      <h3>Artigo por artigo</h3>
+      ${r.itens.map(i => `<div class="cartao par-item"><div><b>${esc(i.art.charAt(0).toUpperCase() + i.art.slice(1))}</b> ${selo(i.status)}</div>
+        <div class="ex par-txt">${esc(i.texto.length > 260 ? i.texto.slice(0, 260) + "…" : i.texto)}</div>
+        ${i.achados.length ? i.achados.map(p => `<div class="problema p-${p.nivel}"><b>${nomeN(p.nivel)}:</b> ${esc(p.msg)}${p.fonte ? `<small>${esc(p.fonte)}</small>` : ""}</div>`).join("")
+          : `<small>${esc(i.base || "")}${i.fonte ? " · " + esc(i.fonte) : ""}</small>`}</div>`).join("")}
+      <h3>O que falta, frente aos pisos</h3>
+      ${r.faltas.map(f => `<div class="cartao">${selo(f.status)} <b>${esc(f.norma)}:</b> ${esc(f.texto)}${f.status === "nao_tratado" ? `<br><small>Nesta instância, pode ficar com a política institucional; convém remeter a ela.</small>` : ""}</div>`).join("")}
+      <div class="nao-imprime" style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><button class="prim" id="parBaixar">Baixar a ficha (.docx)</button></div>
+      <p class="aviso-fixo">${esc(r.aviso)}</p>`;
+  }
+  function exportarParecer() {
+    conta("word");
+    const r = rodaParecer(); if (!r) return;
+    const B = [], p = (t, o) => B.push(Object.assign({ p: t }, o || {}));
+    p("FICHA DE CONFORMIDADE (TRIAGEM)", { centro: true, negrito: true });
+    p(r.aviso, { tam: 10, cinza: true });
+    p("Leitura: " + r.leitura.artigos + " artigo(s), lido(s) como " + (NOME_TIPO[r.leitura.tipo] || r.leitura.tipo) + (r.leitura.posGraduacao ? ", com a Portaria CAPES nº 494/2026." : "."));
+    if (r.geral.length) { p("Sobre a norma inteira", { negrito: true, tam: 14, titulo: true }); r.geral.forEach(x => p("• " + x.nivel + ": " + x.msg + " — " + x.fonte)); }
+    p("Artigo por artigo", { negrito: true, tam: 14, titulo: true });
+    r.itens.forEach(i => { p(i.art + " — " + ST[i.status][0], { negrito: true }); p(i.texto, { tam: 10 });
+      if (i.achados.length) i.achados.forEach(x => p("• " + x.nivel + ": " + x.msg + " — " + x.fonte)); else if (i.base) p("• " + i.base + (i.fonte ? " — " + i.fonte : "")); });
+    p("O que falta, frente aos pisos", { negrito: true, tam: 14, titulo: true });
+    r.faltas.forEach(f => p("• " + ST[f.status][0] + " — " + f.norma + ": " + f.texto));
+    p("Gerado pelo Minuta, Mary! (IAEduca). Triagem automática, sem valor jurídico.", { tam: 9, cinza: true });
+    const blob = new Blob([window.Docx.gerar(B)], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ficha-conformidade-mary.docx";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
   function render() {
     nav();
     const f = T[E.tela] || T.inicio;
@@ -727,6 +804,7 @@
     const tela = $("#tela");
     tela.innerHTML = barra + avisoDemo + f();
     if (E.tela === "alterar") saidaAlteracao();
+    if (E.tela === "parecer") saidaParecer();
     /* Transição curta só quando a tela muda (não a cada clique numa opção). */
     if (render.ultima !== E.tela) { tela.classList.remove("entra"); void tela.offsetWidth; tela.classList.add("entra"); render.ultima = E.tela; }
     /* Centraliza o passo atual na trilha só na horizontal (sem mexer na rolagem da página). */
@@ -734,7 +812,7 @@
     if (lista && lista.scrollWidth > lista.clientWidth) lista.scrollLeft = atual.offsetLeft - (lista.clientWidth - atual.offsetWidth) / 2;
   }
   document.addEventListener("click", ev => {
-    const t = ev.target.closest("[data-ir],[data-caso],[data-conserto],[data-nivel],[data-alcance],#instalar,#instalarAgora,#instalarDepois,#comecarZero,#recomendadas,#demo,#zerar,#baixar,#copiar,#exLivre,#exLivreRuim,#limpaLivre,#altLer,#altExemplo,#altLimpar,#altBaixar,#altCopiar,[data-acrem]");
+    const t = ev.target.closest("[data-ir],[data-caso],[data-conserto],[data-nivel],[data-alcance],#instalar,#instalarAgora,#instalarDepois,#comecarZero,#recomendadas,#demo,#zerar,#baixar,#copiar,#exLivre,#exLivreRuim,#limpaLivre,#altLer,#altExemplo,#altLimpar,#altBaixar,#altCopiar,#parLer,#parExemplo,#parBaixar,[data-acrem]");
     if (!t) return;
     if (t.id === "instalarAgora" && pedidoInstalar) { const p = pedidoInstalar; pedidoInstalar = null; p.prompt(); p.userChoice.finally(() => render()); return; }
     if (t.id === "comecarZero") {
@@ -752,6 +830,10 @@
         acrescimos: [{ depoisDe: "art4", tipo: "art", texto: "O orientador acompanhará o uso de inteligência artificial pelo orientando." }] });
       if (!E.orgao) Object.assign(E, { instancia: "ppg", orgao: "Colegiado do Programa de Pós-Graduação em História", instituicao: "Universidade Federal de Exemplo", fundamento: "o art. 12, inciso II, do Regimento Interno do Programa", iniciativa: "a Coordenação do Programa" });
       salvar(); render(); return; }
+    if (t.id === "parLer") { salvar(); saidaParecer(); const s2 = document.getElementById("par-saida"); if (s2) s2.scrollIntoView({ block: "start" }); return; }
+    if (t.id === "parExemplo") { const P = PAR(); if ((P.texto || "").trim() && !confirm("O exemplo substitui a norma colada. Continuar?")) return;
+      P.texto = EX_PARECER; P.tipo = ""; salvar(); render(); return; }
+    if (t.id === "parBaixar") { exportarParecer(); t.textContent = "Baixado: ficha-conformidade-mary.docx"; return; }
     if (t.id === "altLimpar") { const a = ALT(); a.mudancas = {}; a.acrescimos = []; salvar(); render(); return; }
     if (t.dataset.acrem !== undefined) { const a = ALT(), k = Number(t.dataset.acrem), L = AL.aplicar(E, true);
       const id = Object.keys(L.acDe).find(x => L.acDe[x] === k);
@@ -807,6 +889,7 @@
         m.textContent = "Ao trocar de instância, tirei da norma o que ela não pode tratar: " + tirados.join("; ") + "."; document.querySelector("main h2").after(m); }
       return; }
     if (t.name === "modo") { E.modo = t.value; salvar(); render(); return; }
+    if (t.dataset.par === "tipo") { PAR().tipo = t.value; salvar(); saidaParecer(); return; }
     if (t.dataset.mudacao) { const a = ALT(), id = t.dataset.mudacao, art = t.dataset.tipo === "art";
       const velho = a.mudancas[id] || (art && a.mudancas[id + ".cap"]) || {};
       delete a.mudancas[id]; if (art) delete a.mudancas[id + ".cap"];
@@ -830,6 +913,7 @@
     if (t.dataset.c && t.type === "text") { E[t.dataset.c] = t.value; salvar(); }
     if (t.dataset.d) { E.diagnostico[t.dataset.d] = t.value; salvar(); }
     if (t.dataset.l) { E.livre[t.dataset.l] = t.value; salvar(); }
+    if (t.dataset.par === "texto") { PAR().texto = t.value; salvar(); }
     if (t.dataset.alt) { ALT()[t.dataset.alt] = t.value; salvar(); if (t.dataset.alt === "norma") saidaAlteracao(); }
     if (t.dataset.mud) { const a = ALT(); a.mudancas[t.dataset.mud] = { acao: "redacao", texto: t.value }; salvar(); saidaAlteracao(); }
     if (t.dataset.ac !== undefined) { const a = ALT(), k = Number(t.dataset.ac); if (a.acrescimos[k]) a.acrescimos[k].texto = t.value; salvar(); saidaAlteracao(); }
